@@ -80,16 +80,23 @@
   .instrFig { width:100%; max-width:640px; max-height:52vh; display:block; margin:0 auto; font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
   .isub { margin:6px 0; font-size:.95rem; }
   /* step-by-step animation, looping */
-  .ist { opacity:0; animation:6s infinite both; }
+  .ist { opacity:0; animation:10s infinite both; }
   .s1 { animation-name:ist1; } .s2 { animation-name:ist2; }
-  @keyframes ist1 { 0% { opacity:0; } 5%, 90% { opacity:1; } 100% { opacity:0; } }
-  @keyframes ist2 { 0%, 38% { opacity:0; } 45%, 90% { opacity:1; } 100% { opacity:0; } }
-  @media (prefers-reduced-motion: reduce) { .ist { animation:none; opacity:1; } }
+  .ist2s { opacity:0; animation:14s infinite both; }
+  .b0 { animation-name:isb0; } .b1 { animation-name:isb1; } .b2 { animation-name:isb2; }
+  @keyframes isb0 { 0%, 6% { opacity:0; } 8%, 16% { opacity:1; } 19%, 100% { opacity:0; } }
+  @keyframes isb1 { 0%, 24% { opacity:0; } 28%, 92% { opacity:1; } 100% { opacity:0; } }
+  @keyframes isb2 { 0%, 52% { opacity:0; } 57%, 92% { opacity:1; } 100% { opacity:0; } }
+  .ilead { margin:4px auto 8px; max-width:620px; font-size:1rem; color:#444; }
+  @keyframes ist1 { 0% { opacity:0; } 4%, 92% { opacity:1; } 100% { opacity:0; } }
+  @keyframes ist2 { 0%, 42% { opacity:0; } 48%, 92% { opacity:1; } 100% { opacity:0; } }
+  @media (prefers-reduced-motion: reduce) { .ist, .ist2s { animation:none; opacity:1; } .b0 { opacity:0; } }
   @media (max-height:500px) and (orientation:landscape) {
     .instrBox { max-width:none; display:grid; grid-template-columns: 1.15fr 1fr; gap:4px 18px; align-items:center; text-align:left; }
     .instrBox h1 { grid-column:1 / -1; font-size:1.1rem; margin:0; text-align:center; }
-    .instrFig { grid-column:1; grid-row:2 / span 6; max-height:78vh; }
-    .isub, .instrBox .note { font-size:.8rem; margin:2px 0; } .instrBox .actions { justify-content:flex-start !important; margin-top:4px !important; }
+    #fig1, #fig2 { grid-column:1; grid-row:2 / span 6; } .instrFig { max-height:78vh; }
+    .instrBox .ilead, .instrBox .actions { grid-column:2; }
+    .isub, .instrBox .note, .ilead { font-size:.8rem; margin:2px 0; } .instrBox .actions { justify-content:flex-start !important; margin-top:4px !important; }
     .instrBox .actions button { padding:8px 14px; }
   }
 </style>
@@ -133,10 +140,10 @@
   <fieldset>
     <legend>Stimulus</legend>
     <div class="row"><label for="scalePct">Stimulus size</label>
-      <div><input id="scalePct" type="range" min="40" max="100" step="1" value="73"><span class="val" id="scalePctVal"></span></div></div>
-    <div class="row"><span></span><span class="note">% of the largest size that fits the screen. The layout keeps the proportions measured from the BrainCheck Assess reference screen (default 73% reproduces its size on that window). Unit P = column pitch.</span></div>
+      <div><input id="scalePct" type="range" min="40" max="100" step="1" value="70"><span class="val" id="scalePctVal"></span></div></div>
+    <div class="row"><span></span><span class="note">% of the largest size that fits the screen. The layout keeps the proportions measured from the BrainCheck Assess reference screen (73% reproduces its size on that window; default 70%). Unit P = column pitch.</span></div>
     <div class="row"><label for="symSize">Key symbol size</label>
-      <div><input id="symSize" type="range" min="0.4" max="0.9" step="0.02" value="0.72"><span class="val" id="symSizeVal"></span></div></div>
+      <div><input id="symSize" type="range" min="0.4" max="0.9" step="0.02" value="0.7"><span class="val" id="symSizeVal"></span></div></div>
   </fieldset>
 
   <fieldset>
@@ -166,11 +173,11 @@
         </div>
       </div>
       <div class="row"><label for="cueOpac">Dimming intensity</label>
-        <div><input id="cueOpac" type="range" min="0.03" max="0.5" step="0.01" value="0.15"><span class="val" id="cueOpacVal"></span></div></div>
+        <div><input id="cueOpac" type="range" min="0.03" max="0.5" step="0.01" value="0.1"><span class="val" id="cueOpacVal"></span></div></div>
       <div class="row"><label for="cueFeather">Edge softness</label>
-        <div><input id="cueFeather" type="range" min="0.05" max="1" step="0.05" value="0.3"><span class="val" id="cueFeatherVal"></span></div></div>
+        <div><input id="cueFeather" type="range" min="0.05" max="1" step="0.05" value="0.5"><span class="val" id="cueFeatherVal"></span></div></div>
       <div class="row"><label for="cueJitter">Horizontal jitter</label>
-        <div><input id="cueJitter" type="range" min="0" max="1" step="0.05" value="0.2"><span class="val" id="cueJitterVal"></span></div></div>
+        <div><input id="cueJitter" type="range" min="0" max="1" step="0.05" value="0.5"><span class="val" id="cueJitterVal"></span></div></div>
       <div class="row"><label for="cueDelay">Cue onset delay (ms)</label>
         <div><input id="cueDelay" type="number" min="0" max="2000" step="10" value="0" style="max-width:120px"> <span class="note">after each new stimulus appears (0 = same frame)</span></div></div>
       <div class="row"><span></span><span class="note">Like Trails A, the cue slightly darkens the whole screen except a soft-edged rectangular spotlight over the matching symbol and its two neighbours (width in column pitches; 3.0 = the matching symbol plus one symbol on each side). By default the spotlight also covers the digits above those symbols, so the needed digit is never dimmed. The spotlight is shifted randomly left/right (jitter) but the matching symbol always stays fully inside.</span></div>
@@ -192,13 +199,13 @@
     <div class="row"><label for="itiMs">Gap between trials (ms)</label>
       <div><input id="itiMs" type="number" min="0" max="2000" step="50" value="0" style="max-width:120px"> <span class="note">blank screen between trials (0 = next stimulus appears immediately)</span></div></div>
     <div class="row"><label for="cdSecs">Countdown</label>
-      <div><input id="cdSecs" type="number" min="0" max="10" step="1" value="3" style="max-width:120px"> <span class="note">seconds of 3–2–1 before practice and test (0 = off)</span></div></div>
+      <div><input id="cdSecs" type="number" min="0" max="10" step="1" value="5" style="max-width:120px"> <span class="note">seconds of countdown (5–4–3–2–1) before practice and test (0 = off)</span></div></div>
     <div class="row"><label for="hudOpt">Progress / timer</label>
       <div><label><input id="hudOpt" type="checkbox" checked> show practice count / time left during the task</label></div></div>
     <div class="row"><label for="landOpt">Landscape</label>
       <div><label><input id="landOpt" type="checkbox"> require landscape: ask the participant to rotate the device first</label></div></div>
     <div class="row"><label for="readyDelay">Delay after rotation (ms)</label>
-      <div><input id="readyDelay" type="number" min="0" max="10000" step="250" value="1000" style="max-width:120px"></div></div>
+      <div><input id="readyDelay" type="number" min="0" max="10000" step="250" value="2000" style="max-width:120px"></div></div>
   </fieldset>
 
   <div class="err" id="setupErr"></div>
@@ -227,13 +234,23 @@
 <section id="instr" class="screen">
   <div class="instrWrap"><div class="instrBox">
     <h1>How to play</h1>
-    <svg class="instrFig" viewBox="-10 -12 910 626" role="img" aria-label="Step 1: find the number above the symbol that matches the target. Step 2: tap that same number in the bottom row, here 7."><defs><marker id="iarr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#f08c00"/></marker></defs><use href="#s0" x="400.5" y="0" width="89" height="89" style="color:var(--sym)"/><text x="378" y="45" text-anchor="end" dominant-baseline="central" font-size="30" fill="#9a9a9a">Target</text><text x="45" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">6</text><use href="#s2" x="9" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="0.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="45" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">1</text><text x="145" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">3</text><use href="#s5" x="109" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="100.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="145" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">2</text><text x="245" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">7</text><use href="#s0" x="209" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="200.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="245" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">3</text><text x="345" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">4</text><use href="#s7" x="309" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="300.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="345" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">4</text><text x="445" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">1</text><use href="#s4" x="409" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="400.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="445" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">5</text><text x="545" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">2</text><use href="#s8" x="509" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="500.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="545" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">6</text><text x="645" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">9</text><use href="#s3" x="609" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="600.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="645" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">7</text><text x="745" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">5</text><use href="#s6" x="709" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="700.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="745" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">8</text><text x="845" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">8</text><use href="#s1" x="809" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="800.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="845" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">9</text><g class="ist s1"><circle cx="445" cy="44.5" r="54" fill="none" stroke="#f08c00" stroke-width="6"/><rect x="195" y="182" width="100" height="208" rx="18" fill="rgba(240,140,0,.10)" stroke="#f08c00" stroke-width="6"/><path d="M405 84 C 385 150, 350 185, 307 214" fill="none" stroke="#f08c00" stroke-width="6" stroke-dasharray="14 10" marker-end="url(#iarr)"/><circle cx="372" cy="140" r="22" fill="#f08c00"/><text x="372" y="141" text-anchor="middle" dominant-baseline="central" font-size="28" font-weight="700" fill="#fff">1</text><text x="406" y="141" font-size="30" fill="#9a9a9a"><tspan x="406" dy="-6">Find the number above the</tspan><tspan x="406" dy="34">symbol that matches the target</tspan></text></g><g class="ist s2"><path d="M245 392 V 440 Q 245 456 261 456 H 629 Q 645 456 645 472" fill="none" stroke="#f08c00" stroke-width="6" stroke-dasharray="14 10" marker-end="url(#iarr)"/><rect x="600.4" y="488" width="89.2" height="113.8" rx="13" fill="rgba(240,140,0,.18)" stroke="#f08c00" stroke-width="6"/><text x="645" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">7</text><circle cx="315" cy="420" r="22" fill="#f08c00"/><text x="315" y="421" text-anchor="middle" dominant-baseline="central" font-size="28" font-weight="700" fill="#fff">2</text><text x="349" y="421" dominant-baseline="central" font-size="30" fill="#9a9a9a">Tap that same number here</text></g></svg>
-    <p class="isub">Go as quickly and accurately as you can.</p>
-    <p class="isub" id="instrCue" style="display:none">A brief spotlight will flash over the area where the matching symbol is, to help you find it. It won’t point to the exact symbol, so you still need to look for it.</p>
-    <p class="note" id="instrPractice"></p>
+    <div id="fig1"><svg class="instrFig" viewBox="-10 -12 910 626" role="img" aria-label="Step 1: find the number above the symbol that matches the target. Step 2: tap that same number in the bottom row, here 7."><defs><marker id="iarr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#f08c00"/></marker></defs><use href="#s0" x="400.5" y="0" width="89" height="89" style="color:var(--sym)"/><text x="378" y="45" text-anchor="end" dominant-baseline="central" font-size="30" fill="#9a9a9a">Target</text><text x="45" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">6</text><use href="#s2" x="9" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="0.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="45" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">1</text><text x="145" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">3</text><use href="#s5" x="109" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="100.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="145" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">2</text><text x="245" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">7</text><use href="#s0" x="209" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="200.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="245" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">3</text><text x="345" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">4</text><use href="#s7" x="309" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="300.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="345" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">4</text><text x="445" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">1</text><use href="#s4" x="409" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="400.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="445" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">5</text><text x="545" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">2</text><use href="#s8" x="509" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="500.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="545" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">6</text><text x="645" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">9</text><use href="#s3" x="609" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="600.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="645" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">7</text><text x="745" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">5</text><use href="#s6" x="709" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="700.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="745" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">8</text><text x="845" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">8</text><use href="#s1" x="809" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="800.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="845" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">9</text><g class="ist s1"><circle cx="445" cy="44.5" r="54" fill="none" stroke="#f08c00" stroke-width="6"/><rect x="195" y="182" width="100" height="208" rx="18" fill="rgba(240,140,0,.10)" stroke="#f08c00" stroke-width="6"/><path d="M405 84 C 385 150, 350 185, 307 214" fill="none" stroke="#f08c00" stroke-width="6" stroke-dasharray="14 10" marker-end="url(#iarr)"/><circle cx="372" cy="140" r="22" fill="#f08c00"/><text x="372" y="141" text-anchor="middle" dominant-baseline="central" font-size="28" font-weight="700" fill="#fff">1</text><text x="406" y="141" font-size="30" fill="#9a9a9a"><tspan x="406" dy="-6">Find the number above the</tspan><tspan x="406" dy="34">symbol that matches the target</tspan></text></g><g class="ist s2"><path d="M245 392 V 440 Q 245 456 261 456 H 629 Q 645 456 645 472" fill="none" stroke="#f08c00" stroke-width="6" stroke-dasharray="14 10" marker-end="url(#iarr)"/><rect x="600.4" y="488" width="89.2" height="113.8" rx="13" fill="rgba(240,140,0,.18)" stroke="#f08c00" stroke-width="6"/><text x="645" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">7</text><circle cx="315" cy="420" r="22" fill="#f08c00"/><text x="315" y="421" text-anchor="middle" dominant-baseline="central" font-size="28" font-weight="700" fill="#fff">2</text><text x="349" y="421" dominant-baseline="central" font-size="30" fill="#9a9a9a">Tap that same number here</text></g></svg></div>
     <div class="actions" style="justify-content:center;margin-top:10px">
-      <button id="instrStart">Start practice</button>
+      <button id="instrOk">I understand</button>
       <button class="secondary" id="instrBack">Back to settings</button>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============ INSTRUCTIONS 2 (spotlight, Controlled condition) ============ -->
+<section id="instr2" class="screen">
+  <div class="instrWrap"><div class="instrBox">
+    <h1>A little help</h1>
+    <p class="ilead">In this version, a brief spotlight will flash around the matching symbol to help you find it. It won’t point to the exact symbol, so you still need to look for it.</p>
+    <div id="fig2"><svg class="instrFig" viewBox="-10 -12 910 626" role="img" aria-label="A spotlight flashes around the matching symbol. Then: Step 1: find the number above the symbol that matches the target. Step 2: tap that same number in the bottom row, here 7."><defs><marker id="iarr2" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#f08c00"/></marker></defs><use href="#s0" x="400.5" y="0" width="89" height="89" style="color:var(--sym)"/><text x="378" y="45" text-anchor="end" dominant-baseline="central" font-size="30" fill="#9a9a9a">Target</text><text x="45" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">6</text><use href="#s2" x="9" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="0.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="45" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">1</text><text x="145" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">3</text><use href="#s5" x="109" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="100.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="145" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">2</text><text x="245" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">7</text><use href="#s0" x="209" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="200.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="245" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">3</text><text x="345" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">4</text><use href="#s7" x="309" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="300.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="345" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">4</text><text x="445" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">1</text><use href="#s4" x="409" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="400.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="445" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">5</text><text x="545" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">2</text><use href="#s8" x="509" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="500.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="545" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">6</text><text x="645" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">9</text><use href="#s3" x="609" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="600.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="645" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">7</text><text x="745" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">5</text><use href="#s6" x="709" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="700.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="745" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">8</text><text x="845" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">8</text><use href="#s1" x="809" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="800.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="845" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">9</text><defs><filter id="spblur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="16"/></filter><mask id="spm" maskUnits="userSpaceOnUse" x="-10" y="-12" width="910" height="626"><rect x="-10" y="-12" width="910" height="626" fill="#fff"/><rect x="95" y="185" width="300" height="205" rx="10" fill="#000" filter="url(#spblur)"/></mask></defs><rect class="ist2s b0" x="-10" y="-12" width="910" height="626" fill="#000" fill-opacity="0.22" mask="url(#spm)"/><g class="ist2s b1"><circle cx="445" cy="44.5" r="54" fill="none" stroke="#f08c00" stroke-width="6"/><rect x="195" y="182" width="100" height="208" rx="18" fill="rgba(240,140,0,.10)" stroke="#f08c00" stroke-width="6"/><path d="M405 84 C 385 150, 350 185, 307 214" fill="none" stroke="#f08c00" stroke-width="6" stroke-dasharray="14 10" marker-end="url(#iarr2)"/><circle cx="372" cy="140" r="22" fill="#f08c00"/><text x="372" y="141" text-anchor="middle" dominant-baseline="central" font-size="28" font-weight="700" fill="#fff">1</text><text x="406" y="141" font-size="30" fill="#9a9a9a"><tspan x="406" dy="-6">Find the number above the</tspan><tspan x="406" dy="34">symbol that matches the target</tspan></text></g><g class="ist2s b2"><path d="M245 392 V 440 Q 245 456 261 456 H 629 Q 645 456 645 472" fill="none" stroke="#f08c00" stroke-width="6" stroke-dasharray="14 10" marker-end="url(#iarr2)"/><rect x="600.4" y="488" width="89.2" height="113.8" rx="13" fill="rgba(240,140,0,.18)" stroke="#f08c00" stroke-width="6"/><text x="645" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">7</text><circle cx="315" cy="420" r="22" fill="#f08c00"/><text x="315" y="421" text-anchor="middle" dominant-baseline="central" font-size="28" font-weight="700" fill="#fff">2</text><text x="349" y="421" dominant-baseline="central" font-size="30" fill="#9a9a9a">Tap that same number here</text></g></svg></div>
+    <div class="actions" style="justify-content:center;margin-top:10px">
+      <button class="secondary" id="instrRepeat">Show the instructions again</button>
+      <button id="instrStart">Start practice</button>
     </div>
   </div></div>
 </section>
@@ -253,7 +270,11 @@
 
 <!-- ============ COUNTDOWN ============ -->
 <section id="countdown" class="screen" style="touch-action:none">
-  <div class="bigmsg"><div id="cdNum" style="font-size:min(28vh,28vw);font-weight:600;color:#999;font-variant-numeric:tabular-nums;line-height:1"></div></div>
+  <div class="bigmsg"><div class="box">
+    <div id="cdNum" style="font-size:min(14vh,14vw);font-weight:600;color:#999;font-variant-numeric:tabular-nums;line-height:1"></div>
+    <p id="cdMsg" style="margin:22px 0 4px;font-size:1.15rem;color:#333">Go as quickly and accurately as you can.</p>
+    <p id="cdSub" class="note"></p>
+  </div></div>
 </section>
 
 <!-- ============ ROTATE GATE ============ -->
@@ -726,7 +747,9 @@ function runCountdown(phase) {
   const S = state.settings;
   if (!S.countdown_s) { startPhase(phase); return; }
   const my = ++gateToken, t0 = now(), total = S.countdown_s * 1000;
-  $('cdNum').textContent = S.countdown_s; show('countdown');
+  $('cdNum').textContent = S.countdown_s;
+  $('cdSub').textContent = phase === 'practice' ? `Practice \u00b7 ${S.n_practice} trials` : `Test \u00b7 ${S.test_secs} seconds \u2014 answer as many as you can`;
+  show('countdown');
   (function tick() {
     if (my !== gateToken) return;
     if (S.require_landscape && !isLandscape()) { gateThenStart(phase); return; }
@@ -758,10 +781,18 @@ $('toInstr').addEventListener('click', () => {
   if (!S.session_id) { $('setupErr').textContent = 'Please enter a participant / session ID.'; return; }
   if (!S.device_category) { $('setupErr').textContent = 'Please choose a device category.'; return; }
   $('setupErr').textContent = ''; state.settings = S;
-  $('instrCue').style.display = S.condition === 'Controlled' ? '' : 'none';
-  $('instrPractice').textContent = `You will start with ${S.n_practice} practice trials. Then the test lasts ${S.test_secs} seconds \u2014 answer as many as you can.`;
-  show('instr');
+  showInstr(1);
 });
+// restart the CSS animation each time an instruction screen is shown
+function showInstr(n) {
+  const box = $(n === 1 ? 'fig1' : 'fig2'); box.innerHTML = box.innerHTML;
+  $('instrStart').textContent = 'Start practice';
+  show(n === 1 ? 'instr' : 'instr2');
+}
+$('instrOk').addEventListener('click', () => {
+  if (state.settings.condition === 'Controlled') showInstr(2); else $('instrStart').click();
+});
+$('instrRepeat').addEventListener('click', () => showInstr(1));
 $('instrBack').addEventListener('click', () => show('setup'));
 $('instrStart').addEventListener('click', () => {
   const S = state.settings;
