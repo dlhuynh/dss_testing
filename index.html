@@ -147,6 +147,9 @@
     <div class="row"><span></span><span class="note">% of the largest size that fits the screen. The layout keeps the proportions measured from the BrainCheck Assess reference screen (73% reproduces its size on that window; default 70%). Unit P = column pitch.</span></div>
     <div class="row"><label for="symSize">Key symbol size</label>
       <div><input id="symSize" type="range" min="0.4" max="0.9" step="0.02" value="0.7"><span class="val" id="symSizeVal"></span></div></div>
+    <div class="row"><label for="colSpace">Column spacing</label>
+      <div><input id="colSpace" type="range" min="1" max="1.6" step="0.05" value="1.2"><span class="val" id="colSpaceVal"></span></div></div>
+    <div class="row"><span></span><span class="note">Horizontal distance between columns (digits, symbols and answer buttons) relative to the reference screen; 1.20 = 20% more space. Item sizes are unchanged.</span></div>
   </fieldset>
 
   <fieldset>
@@ -377,15 +380,18 @@ function browserInfo() {
 
 /* ---------------- layout (units of column pitch P, measured from the reference screen) ---------------- */
 const L = { blockW: 8.9, blockH: 6.02, tSize: 0.89, tY: 0.445, digY: 2.354, digFont: 0.81, symY: 3.364, btnTop: 4.882, btnW: 0.892, btnH: 1.138, btnFont: 0.77, btnRadius: 0.13 };
-function computeLayout(scaleFrac, symSize) {
-  const W = window.innerWidth, H = window.innerHeight;
-  const P = scaleFrac * Math.min(W / L.blockW, H / L.blockH);
-  const top = (H - L.blockH * P) / 2, cx = W / 2;
+// U = size unit (= column pitch of the reference screen); P = actual column pitch = spacing x U.
+// Item sizes and vertical positions scale with U; horizontal column positions with P.
+function computeLayout(scaleFrac, symSize, spacing) {
+  const W = window.innerWidth, H = window.innerHeight, k = spacing || 1;
+  const blockW = (NSYM - 1) * k + L.btnW;                 // 8.9 when k = 1
+  const U = scaleFrac * Math.min(W / blockW, H / L.blockH), P = k * U;
+  const top = (H - L.blockH * U) / 2, cx = W / 2;
   const colX = i => cx + (i - (NSYM - 1) / 2) * P;
-  return { W, H, P, top, cx, colX, symSize: symSize * P,
-    target: { x: cx, y: top + L.tY * P, s: L.tSize * P },
-    digY: top + L.digY * P, symY: top + L.symY * P,
-    btn: i => ({ x: colX(i) - L.btnW * P / 2, y: top + L.btnTop * P, w: L.btnW * P, h: L.btnH * P }) };
+  return { W, H, U, P, top, cx, colX, symSize: symSize * U,
+    target: { x: cx, y: top + L.tY * U, s: L.tSize * U },
+    digY: top + L.digY * U, symY: top + L.symY * U,
+    btn: i => ({ x: colX(i) - L.btnW * U / 2, y: top + L.btnTop * U, w: L.btnW * U, h: L.btnH * U }) };
 }
 
 /* ---------------- settings UI ---------------- */
@@ -396,7 +402,8 @@ $('landOpt').checked = guess === 'Smartphone';
 document.querySelectorAll('input[name="device"]').forEach(r => r.addEventListener('change', () => { $('landOpt').checked = radio('device') === 'Smartphone'; }));
 
 function syncSettingsUI() {
-  const lay = computeLayout(+$('scalePct').value / 100, +$('symSize').value);
+  const lay = computeLayout(+$('scalePct').value / 100, +$('symSize').value, +$('colSpace').value);
+  $('colSpaceVal').textContent = `${(+$('colSpace').value).toFixed(2)} \u00d7 reference  (column pitch \u2248 ${Math.round(lay.P)} px, gap between buttons \u2248 ${Math.round(lay.P - L.btnW * lay.U)} px)`;
   $('scalePctVal').textContent = `${$('scalePct').value}%  (P \u2248 ${Math.round(lay.P)} px on this screen now)`;
   $('symSizeVal').textContent = `${(+$('symSize').value).toFixed(2)} \u00d7 P  (\u2248 ${Math.round(lay.symSize)} px)`;
   $('cueWinVal').textContent = `${(+$('cueWin').value).toFixed(1)} \u00d7 P  (\u2248 ${Math.round(+$('cueWin').value * lay.P)} px)`;
@@ -414,7 +421,7 @@ document.querySelectorAll('#setup input').forEach(i => i.addEventListener('input
 function readSettings() {
   return {
     session_id: $('pid').value.trim(), device_category: radio('device'), condition: radio('cond'),
-    scale_frac: +$('scalePct').value / 100, sym_size: +$('symSize').value,
+    scale_frac: +$('scalePct').value / 100, sym_size: +$('symSize').value, col_spacing: +$('colSpace').value,
     cue_duration_ms: +radio('cuedur'), cue_window_p: +$('cueWin').value, cue_vertical: radio('cueVert'), cue_style: radio('cueStyle'), cue_ring_p: +$('cueRing').value,
     cue_dim_alpha: +$('cueOpac').value, cue_feather_p: +$('cueFeather').value, cue_jitter: +$('cueJitter').value,
     cue_onset_delay_ms: Math.max(0, +$('cueDelay').value || 0),
@@ -438,7 +445,7 @@ const COLUMNS = [
   'session_id','session_start_iso','task','device_category','browser','platform','user_agent','screen_w','screen_h','viewport_w','viewport_h','dpr',
   'max_touch_points','cross_origin_isolated','pointer_type',
   'condition','cue_type','cue_duration_ms_nominal','cue_window_p','cue_window_px','cue_vertical','cue_style','cue_ring_p','cue_dim_alpha','cue_feather_p','cue_jitter','cue_onset_delay_ms',
-  'scale_frac','pitch_px','sym_size_p','err_mode','shuffle_key','iti_ms','countdown_s','test_secs',
+  'scale_frac','col_spacing','pitch_px','sym_size_p','err_mode','shuffle_key','iti_ms','countdown_s','test_secs',
   'phase','practice_round','trial_number','attempt_in_trial','key_digits','key_symbols','target_symbol','target_position','correct_digit',
   'response_digit','response_type','correct','first_attempt_correct',
   'tap_x','tap_y','trial_onset_raf_ts','trial_onset_now','phase_start_ts','trial_onset_elapsed_ms',
@@ -482,14 +489,14 @@ function buildTaskDOM() {
   els = { tgt, digs, syms, btns };
 }
 function placeTaskDOM() {
-  const S = state.settings, lay = state.lay = computeLayout(S.scale_frac, S.sym_size), P = lay.P;
+  const S = state.settings, lay = state.lay = computeLayout(S.scale_frac, S.sym_size, S.col_spacing), P = lay.P, U = lay.U;
   Object.assign(els.tgt.style, { width: lay.target.s + 'px', height: lay.target.s + 'px', left: (lay.target.x - lay.target.s / 2) + 'px', top: (lay.target.y - lay.target.s / 2) + 'px' });
   for (let i = 0; i < NSYM; i++) {
-    const x = lay.colX(i), fs = L.digFont * P;
+    const x = lay.colX(i), fs = L.digFont * U;
     Object.assign(els.digs[i].style, { width: P + 'px', left: (x - P / 2) + 'px', top: (lay.digY - fs * 0.5) + 'px', fontSize: fs + 'px', height: fs + 'px' });
     Object.assign(els.syms[i].style, { width: lay.symSize + 'px', height: lay.symSize + 'px', left: (x - lay.symSize / 2) + 'px', top: (lay.symY - lay.symSize / 2) + 'px' });
     const b = lay.btn(i);
-    Object.assign(els.btns[i].style, { width: b.w + 'px', height: b.h + 'px', left: b.x + 'px', top: b.y + 'px', fontSize: (L.btnFont * P) + 'px', borderRadius: (L.btnRadius * P) + 'px' });
+    Object.assign(els.btns[i].style, { width: b.w + 'px', height: b.h + 'px', left: b.x + 'px', top: b.y + 'px', fontSize: (L.btnFont * U) + 'px', borderRadius: (L.btnRadius * U) + 'px' });
   }
   if (state.trial && state.trial.cue && state.trial.cue.status === 'on') positionCue(state.trial.cue);
 }
@@ -537,7 +544,7 @@ function applyCue(outer, S, x0, x1, y0, y1, P) {
 }
 function newCue(t, refTs) {
   const S = state.settings, P = state.lay.P;
-  const winW = S.cue_window_p * P, symW = S.sym_size * P;
+  const winW = S.cue_window_p * P, symW = S.sym_size * state.lay.U;
   const maxOff = Math.max(0, (winW - symW) / 2) * S.cue_jitter;
   const off = (Math.random() * 2 - 1) * maxOff;
   return { pos: t.targetPos, offP: off / P, winW_p: S.cue_window_p, refTs, scheduledTs: refTs + S.cue_onset_delay_ms,
@@ -547,8 +554,9 @@ function positionCue(c) {
   // Full-screen overlay; the two mask layers (horizontal + vertical) are added, so only the rectangle inside both is clear.
   const S = state.settings, lay = state.lay, P = lay.P, F = S.cue_feather_p * P;
   const cx = lay.colX(c.pos) + c.offP * P, winW = c.winW_p * P;
-  const y0 = S.cue_vertical === 'digits' ? lay.digY - L.digFont * P * 0.5 - 0.1 * P : lay.symY - lay.symSize / 2 - 0.15 * P;
-  const y1 = lay.symY + lay.symSize / 2 + 0.15 * P;
+  const U = lay.U;
+  const y0 = S.cue_vertical === 'digits' ? lay.digY - L.digFont * U * 0.5 - 0.1 * U : lay.symY - lay.symSize / 2 - 0.15 * U;
+  const y1 = lay.symY + lay.symSize / 2 + 0.15 * U;
   c.cx = cx; c.offPx = c.offP * P; c.winPx = winW; c.y0 = y0; c.y1 = y1;
   applyCue(cueEl, S, cx - winW / 2, cx + winW / 2, y0, y1, P);
 }
@@ -757,12 +765,15 @@ function endSession() {
 /* ---------------- landscape gate + countdown ---------------- */
 function isLandscape() { return window.innerWidth > window.innerHeight; }
 let gateToken = 0;
-function gateThenStart(phase) {
+function gateThenStart(phase) { gateThen(() => runCountdown(phase), 'The task will begin automatically.'); }
+// If landscape is required and the device is upright, show the rotate prompt; once it has been steadily
+// landscape for ready_delay_ms, run next(). Already landscape: run next() immediately.
+function gateThen(next, contText) {
   const S = state.settings;
-  if (!S.require_landscape || isLandscape()) { runCountdown(phase); return; }
+  if (!S.require_landscape || isLandscape()) { next(); return; }
   try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
   const my = ++gateToken; let stableSince = null, lastW = 0, lastH = 0;
-  const reset = () => { $('rotTitle').textContent = 'Please turn your phone sideways'; $('rotText').textContent = 'Hold it horizontally (landscape) with both hands. The task will begin automatically.'; $('rotPhone').style.display = ''; $('rotHint').style.display = ''; };
+  const reset = () => { $('rotTitle').textContent = 'Please turn your phone sideways'; $('rotText').textContent = 'Hold it horizontally (landscape) with both hands. ' + contText; $('rotPhone').style.display = ''; $('rotHint').style.display = ''; };
   reset(); show('rotate');
   (function tick() {
     if (my !== gateToken) return;
@@ -771,7 +782,7 @@ function gateThenStart(phase) {
       if (stableSince == null || W !== lastW || H !== lastH) { stableSince = now(); lastW = W; lastH = H; }
       $('rotPhone').style.display = 'none'; $('rotHint').style.display = 'none';
       $('rotTitle').textContent = 'Get ready\u2026'; $('rotText').textContent = 'Hold the phone steady.';
-      if (now() - stableSince >= S.ready_delay_ms) { runCountdown(phase); return; }
+      if (now() - stableSince >= S.ready_delay_ms) { next(); return; }
     } else if (stableSince != null) { stableSince = null; reset(); }
     requestAnimationFrame(tick);
   })();
@@ -814,7 +825,7 @@ $('toInstr').addEventListener('click', () => {
   if (!S.session_id) { $('setupErr').textContent = 'Please enter a participant / session ID.'; return; }
   if (!S.device_category) { $('setupErr').textContent = 'Please choose a device category.'; return; }
   $('setupErr').textContent = ''; state.settings = S;
-  showInstr(1);
+  gateThen(() => showInstr(1), 'The instructions will appear automatically.');
 });
 // restart the CSS animation each time an instruction screen is shown
 let instrTimer = null;
@@ -875,7 +886,7 @@ $('instrStart').addEventListener('click', () => {
     condition: S.condition, cue_type: C ? (S.cue_style === 'ring' ? 'rect_dimming_ring' : 'rect_peripheral_dimming_fullscreen') : '', cue_duration_ms_nominal: C ? S.cue_duration_ms : '',
     cue_window_p: C ? S.cue_window_p : '', cue_vertical: C ? S.cue_vertical : '', cue_style: C ? S.cue_style : '', cue_ring_p: C && S.cue_style === 'ring' ? S.cue_ring_p : '', cue_dim_alpha: C ? S.cue_dim_alpha : '',
     cue_feather_p: C ? S.cue_feather_p : '', cue_jitter: C ? S.cue_jitter : '', cue_onset_delay_ms: C ? S.cue_onset_delay_ms : '',
-    scale_frac: S.scale_frac, sym_size_p: S.sym_size, err_mode: S.err_mode, shuffle_key: S.shuffle_key ? 1 : 0, iti_ms: S.iti_ms,
+    scale_frac: S.scale_frac, col_spacing: S.col_spacing, sym_size_p: S.sym_size, err_mode: S.err_mode, shuffle_key: S.shuffle_key ? 1 : 0, iti_ms: S.iti_ms,
     countdown_s: S.countdown_s, test_secs: S.test_secs
   };
   gateThenStart('practice');
