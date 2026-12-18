@@ -130,7 +130,7 @@
 <section id="setup" class="screen active">
 <div class="panel">
   <h1>Digit Symbol Substitution · Spatial-Cue Device Calibration</h1>
-  <p class="sub"><b>Testing version · build 2026-12-18l</b> · Configure the session, then start. All data stay in this browser until you export. <a href="https://dlhuynh.github.io/trails-a/">Trails A version</a></p>
+  <p class="sub"><b>Testing version · build 2026-12-18m</b> · Configure the session, then start. All data stay in this browser until you export. <a href="https://dlhuynh.github.io/trails-a/">Trails A version</a></p>
 
   <fieldset>
     <legend>Session</legend>
@@ -329,7 +329,7 @@
   <button id="exitBtn">End session</button>
   <div id="arena"></div>
   <div id="cue"><div class="cueIn"></div></div>
-  <div id="rotOverlay"><div><h1>Please turn your phone back sideways</h1><p>The task will continue when the phone is horizontal.</p></div></div>
+  <div id="rotOverlay"><div><h1 id="rotOvTitle">Please turn your phone back sideways</h1><p id="rotOvText">The task will continue when the phone is horizontal.</p></div></div>
 </section>
 
 <!-- ============ DONE ============ -->
@@ -426,12 +426,14 @@ function computeLayout(S) {
 const guess = guessDevice();
 $('deviceGuess').textContent = `Auto-detected guess: ${guess} (please confirm)`;
 const guessEl = document.querySelector(`input[name="device"][value="${guess}"]`); if (guessEl) guessEl.checked = true;
-$('landOpt').checked = guess === 'Smartphone';
+// landscape prompt on by default for smartphones and tablets
+const needsLand = d => d === 'Smartphone' || d === 'Tablet';
+$('landOpt').checked = needsLand(guess);
 // default display area: 82% on smartphones, 60% on tablets and computers (reset whenever the device category changes)
 const scaleDefault = d => d === 'Smartphone' ? 82 : 60;
 $('scalePct').value = scaleDefault(guess);
 document.querySelectorAll('input[name="device"]').forEach(r => r.addEventListener('change', () => {
-  $('landOpt').checked = radio('device') === 'Smartphone'; $('scalePct').value = scaleDefault(radio('device')); syncSettingsUI();
+  $('landOpt').checked = needsLand(radio('device')); $('scalePct').value = scaleDefault(radio('device')); syncSettingsUI();
 }));
 
 function syncSettingsUI() {
@@ -692,6 +694,7 @@ function startPhase(phase) {
   buildTaskDOM(); placeTaskDOM();
   arenaEl.style.visibility = 'hidden'; cueEl.style.visibility = 'hidden';
   $('task').classList.toggle('clean', !S.show_hud); $('rotOverlay').style.display = 'none';
+  { const dn = S.device_category === 'Tablet' ? 'tablet' : 'phone'; $('rotOvTitle').textContent = `Please turn your ${dn} back sideways`; $('rotOvText').textContent = `The task will continue when the ${dn} is horizontal.`; }
   state.ph = { phase, round: phase === 'practice' ? state.practiceRound : '', trialsDone: 0, startTs: null, hidden: false, orientationLost: false, rows: [] };
   state.trial = null; hudEl.textContent = '';
   show('task');
@@ -856,7 +859,9 @@ function gateThen(next, contText) {
   if (!S.require_landscape || isLandscape()) { next(); return; }
   try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
   const my = ++gateToken; let stableSince = null, lastW = 0, lastH = 0;
-  const reset = () => { $('rotTitle').textContent = 'Please turn your phone sideways'; $('rotText').textContent = 'Hold it horizontally (landscape) with both hands. ' + contText; $('rotPhone').style.display = ''; $('rotHint').style.display = ''; };
+  const dn = S.device_category === 'Tablet' ? 'tablet' : 'phone';
+  $('rotPhone').style.width = dn === 'tablet' ? '84px' : ''; $('rotPhone').style.height = dn === 'tablet' ? '116px' : '';
+  const reset = () => { $('rotTitle').textContent = `Please turn your ${dn} sideways`; $('rotText').textContent = 'Hold it horizontally (landscape) with both hands. ' + contText; $('rotPhone').style.display = ''; $('rotHint').style.display = ''; };
   reset(); show('rotate');
   (function tick() {
     if (my !== gateToken) return;
@@ -864,7 +869,7 @@ function gateThen(next, contText) {
     if (W > H) {
       if (stableSince == null || W !== lastW || H !== lastH) { stableSince = now(); lastW = W; lastH = H; }
       $('rotPhone').style.display = 'none'; $('rotHint').style.display = 'none';
-      $('rotTitle').textContent = 'Get ready\u2026'; $('rotText').textContent = 'Hold the phone steady.';
+      $('rotTitle').textContent = 'Get ready\u2026'; $('rotText').textContent = `Hold the ${dn} steady.`;
       if (now() - stableSince >= S.ready_delay_ms) { next(); return; }
     } else if (stableSince != null) { stableSince = null; reset(); }
     requestAnimationFrame(tick);
