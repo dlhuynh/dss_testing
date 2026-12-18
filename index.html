@@ -125,7 +125,7 @@
 <section id="setup" class="screen active">
 <div class="panel">
   <h1>Digit Symbol Substitution · Spatial-Cue Device Calibration</h1>
-  <p class="sub"><b>Testing version · build 2026-12-18e</b> · Configure the session, then start. All data stay in this browser until you export. <a href="https://dlhuynh.github.io/trails-a/">Trails A version</a></p>
+  <p class="sub"><b>Testing version · build 2026-12-18f</b> · Configure the session, then start. All data stay in this browser until you export. <a href="https://dlhuynh.github.io/trails-a/">Trails A version</a></p>
 
   <fieldset>
     <legend>Session</legend>
@@ -143,15 +143,19 @@
   <fieldset>
     <legend>Stimulus</legend>
     <div class="row"><label for="scalePct">Stimulus size</label>
-      <div><input id="scalePct" type="range" min="40" max="100" step="1" value="70"><span class="val" id="scalePctVal"></span></div></div>
+      <div><input id="scalePct" type="range" min="40" max="100" step="1" value="77"><span class="val" id="scalePctVal"></span></div></div>
     <div class="row"><span></span><span class="note">% of the largest size that fits the screen. The layout keeps the proportions measured from the BrainCheck Assess reference screen (73% reproduces its size on that window; default 70%). Unit P = column pitch.</span></div>
     <div class="row"><label for="symSize">Key symbol size</label>
-      <div><input id="symSize" type="range" min="0.4" max="1.1" step="0.02" value="0.8"><span class="val" id="symSizeVal"></span></div></div>
+      <div><input id="symSize" type="range" min="0.4" max="1.4" step="0.02" value="1.04"><span class="val" id="symSizeVal"></span></div></div>
     <div class="row"><label for="colSpace">Column spacing</label>
       <div><input id="colSpace" type="range" min="1" max="2" step="0.05" value="1.45"><span class="val" id="colSpaceVal"></span></div></div>
-    <div class="row"><label for="digScale">Digit &amp; target size</label>
-      <div><input id="digScale" type="range" min="0.8" max="1.5" step="0.05" value="1.15"><span class="val" id="digScaleVal"></span></div></div>
-    <div class="row"><span></span><span class="note">Horizontal distance between columns (digits, symbols and answer buttons) relative to the reference screen; 1.45 ≈ +20% on top of the earlier +20%. Sizes are set separately (key symbol size, digit &amp; target size).</span></div>
+    <div class="row"><label for="digScale">Key digit size</label>
+      <div><input id="digScale" type="range" min="0.8" max="2" step="0.05" value="1.5"><span class="val" id="digScaleVal"></span></div></div>
+    <div class="row"><label for="btnScale">Answer button size</label>
+      <div><input id="btnScale" type="range" min="0.8" max="1.8" step="0.05" value="1.3"><span class="val" id="btnScaleVal"></span></div></div>
+    <div class="row"><label for="tgtScale">Target symbol size</label>
+      <div><input id="tgtScale" type="range" min="0.8" max="2.2" step="0.05" value="1.5"><span class="val" id="tgtScaleVal"></span></div></div>
+    <div class="row"><span></span><span class="note">Horizontal distance between columns (digits, symbols and answer buttons) relative to the reference screen; 1.45 ≈ +20% on top of the earlier +20%. Sizes are set separately (key symbol, key digit, answer button and target size, all relative to the reference screen). Rows keep their reference positions; the target sits a little higher.</span></div>
   </fieldset>
 
   <fieldset>
@@ -251,7 +255,7 @@
 <section id="instr" class="screen">
   <div class="instrWrap"><div class="instrBox">
     <h1>How to play</h1>
-    <div id="fig1"><svg class="instrFig" viewBox="-110 -12 1110 626" role="img" aria-label="Step 1: find the number above the symbol that matches the target. Step 2: tap that same number in the bottom row, here 7."><defs><marker id="iarr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#8c8c8c"/></marker></defs><use href="#s0" x="400.5" y="0" width="89" height="89" style="color:var(--sym)"/><text x="45" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">6</text><use href="#s2" x="9" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="0.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="45" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">1</text><text x="145" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">3</text><use href="#s5" x="109" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="100.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="145" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">2</text><text x="245" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">7</text><use href="#s0" x="209" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="200.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="245" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">3</text><text x="345" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">4</text><use href="#s7" x="309" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="300.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="345" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">4</text><text x="445" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">1</text><use href="#s4" x="409" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="400.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="445" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">5</text><text x="545" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">2</text><use href="#s8" x="509" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="500.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="545" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">6</text><text x="645" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">9</text><use href="#s3" x="609" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="600.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="645" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">7</text><text x="745" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">5</text><use href="#s6" x="709" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="700.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="745" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">8</text><text x="845" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">8</text><use href="#s1" x="809" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="800.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="845" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">9</text><g class="ist s1"><text x="378" y="45" text-anchor="end" dominant-baseline="central" font-size="38" fill="#9a9a9a">Target</text><circle cx="445" cy="44.5" r="54" fill="none" stroke="#8c8c8c" stroke-width="6"/><rect x="195" y="182" width="100" height="208" rx="18" fill="rgba(0,0,0,.05)" stroke="#8c8c8c" stroke-width="6"/><path d="M405 84 C 385 150, 350 185, 307 214" fill="none" stroke="#8c8c8c" stroke-width="6" stroke-dasharray="14 10" marker-end="url(#iarr)"/><circle cx="372" cy="140" r="25" fill="#8c8c8c"/><text x="372" y="141" text-anchor="middle" dominant-baseline="central" font-size="32" font-weight="700" fill="#fff">1</text><text x="414" y="141" font-size="38" fill="#9a9a9a"><tspan x="414" dy="-8">Find the number above the</tspan><tspan x="414" dy="42">symbol that matches the target</tspan></text></g><g class="ist s2"><path d="M245 392 V 440 Q 245 456 261 456 H 629 Q 645 456 645 472" fill="none" stroke="#8c8c8c" stroke-width="6" stroke-dasharray="14 10" marker-end="url(#iarr)"/><rect x="600.4" y="488" width="89.2" height="113.8" rx="13" fill="rgba(0,0,0,.07)" stroke="#8c8c8c" stroke-width="6"/><text x="645" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">7</text><circle cx="315" cy="420" r="25" fill="#8c8c8c"/><text x="315" y="421" text-anchor="middle" dominant-baseline="central" font-size="32" font-weight="700" fill="#fff">2</text><text x="357" y="421" dominant-baseline="central" font-size="38" fill="#9a9a9a">Tap that same number here</text></g></svg></div>
+    <div id="fig1"></div>
     <div class="actions" style="justify-content:center;margin-top:44px">
       <button id="instrOk">I understand</button>
       <button class="secondary" id="instrBack">Back to settings</button>
@@ -262,7 +266,7 @@
 <!-- ============ INSTRUCTIONS 2 (spotlight, Controlled condition) ============ -->
 <section id="instr2" class="screen">
   <div class="instrWrap"><div class="instrBox">
-    <div id="fig2"><svg class="instrFig" viewBox="-110 -12 1110 626" role="img" aria-label="A spotlight flashes around the matching symbol. Then: Step 1: find the number above the symbol that matches the target. Step 2: tap that same number in the bottom row, here 7."><defs><marker id="iarr2" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#8c8c8c"/></marker></defs><use href="#s0" x="400.5" y="0" width="89" height="89" style="color:var(--sym)"/><text x="45" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">6</text><use href="#s2" x="9" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="0.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="45" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">1</text><text x="145" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">3</text><use href="#s5" x="109" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="100.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="145" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">2</text><text x="245" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">7</text><use href="#s0" x="209" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="200.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="245" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">3</text><text x="345" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">4</text><use href="#s7" x="309" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="300.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="345" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">4</text><text x="445" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">1</text><use href="#s4" x="409" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="400.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="445" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">5</text><text x="545" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">2</text><use href="#s8" x="509" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="500.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="545" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">6</text><text x="645" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">9</text><use href="#s3" x="609" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="600.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="645" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">7</text><text x="745" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">5</text><use href="#s6" x="709" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="700.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="745" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">8</text><text x="845" y="236" text-anchor="middle" dominant-baseline="central" font-size="81" fill="#2c2c2c">8</text><use href="#s1" x="809" y="300.4" width="72" height="72" style="color:var(--sym)"/><rect x="800.4" y="488" width="89.2" height="113.8" rx="13" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/><text x="845" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">9</text><text class="ph ph-a" font-size="36" fill="#9a9a9a"><tspan x="515" y="28">Watch for a brief</tspan><tspan x="515" y="70">spotlight. It lights up the</tspan><tspan x="515" y="112">area around the matching</tspan><tspan x="515" y="154">symbol to help you find it.</tspan></text><text class="ph ph-b" font-size="44" fill="#9a9a9a"><tspan x="515" y="60">This is how it looks:</tspan></text><text class="ph ph-c" font-size="38" fill="#9a9a9a"><tspan x="530" y="34">Complete the task</tspan><tspan x="530" y="78">as instructed</tspan></text><g class="ph ph-c"><text x="378" y="45" text-anchor="end" dominant-baseline="central" font-size="38" fill="#9a9a9a">Target</text><circle cx="445" cy="44.5" r="54" fill="none" stroke="#8c8c8c" stroke-width="6"/><rect x="195" y="182" width="100" height="208" rx="18" fill="rgba(0,0,0,.05)" stroke="#8c8c8c" stroke-width="6"/><path d="M405 84 C 385 150, 350 185, 307 214" fill="none" stroke="#8c8c8c" stroke-width="6" stroke-dasharray="14 10" marker-end="url(#iarr2)"/><circle cx="372" cy="140" r="25" fill="#8c8c8c"/><text x="372" y="141" text-anchor="middle" dominant-baseline="central" font-size="32" font-weight="700" fill="#fff">1</text><text x="414" y="141" font-size="38" fill="#9a9a9a"><tspan x="414" dy="-8">Find the number above the</tspan><tspan x="414" dy="42">symbol that matches the target</tspan></text></g><g class="ph ph-c"><path d="M245 392 V 440 Q 245 456 261 456 H 629 Q 645 456 645 472" fill="none" stroke="#8c8c8c" stroke-width="6" stroke-dasharray="14 10" marker-end="url(#iarr2)"/><rect x="600.4" y="488" width="89.2" height="113.8" rx="13" fill="rgba(0,0,0,.07)" stroke="#8c8c8c" stroke-width="6"/><text x="645" y="546" text-anchor="middle" dominant-baseline="central" font-size="77" fill="rgb(57,36,113)">7</text><circle cx="315" cy="420" r="25" fill="#8c8c8c"/><text x="315" y="421" text-anchor="middle" dominant-baseline="central" font-size="32" font-weight="700" fill="#fff">2</text><text x="357" y="421" dominant-baseline="central" font-size="38" fill="#9a9a9a">Tap that same number here</text></g></svg></div>
+    <div id="fig2"></div>
     <div class="actions" style="justify-content:center;margin-top:44px">
       <button class="secondary" id="instrRepeat">Show the instructions again</button>
       <button id="instrStart">Start practice</button>
@@ -380,20 +384,24 @@ function browserInfo() {
     cross_origin_isolated: !!window.crossOriginIsolated };
 }
 
-/* ---------------- layout (units of column pitch P, measured from the reference screen) ---------------- */
-const L = { blockW: 8.9, blockH: 6.02, tSize: 0.89, tY: 0.445, digY: 2.354, digFont: 0.81, symY: 3.364, btnTop: 4.882, btnW: 0.892, btnH: 1.138, btnFont: 0.77, btnRadius: 0.13 };
-// U = size unit (= column pitch of the reference screen); P = actual column pitch = spacing x U.
-// Item sizes and vertical positions scale with U; horizontal column positions with P.
-function computeLayout(scaleFrac, symSize, spacing, digScale) {
-  const W = window.innerWidth, H = window.innerHeight, k = spacing || 1;
-  const blockW = (NSYM - 1) * k + L.btnW;                 // 8.9 when k = 1
-  const U = scaleFrac * Math.min(W / blockW, H / L.blockH), P = k * U;
-  const top = (H - L.blockH * U) / 2, cx = W / 2;
+/* ---------------- layout (unit U = column pitch of the BrainCheck reference screen) ---------------- */
+const L = { tSize: 0.89, tY: 0.25, digY: 2.354, digFont: 0.81, symY: 3.364, btnCY: 5.451, btnW: 0.892, btnH: 1.138, btnFont: 0.77, btnRadius: 0.13 };
+// All geometry in U units. Rows keep the reference centre positions (digits 2.354, symbols 3.364, buttons 5.451);
+// sizes are multiplied by the size settings; columns are spaced col_spacing x U apart. tY moved up from 0.445 to 0.25.
+function geom(S) {
+  const k = S.col_spacing || 1, tS = L.tSize * (S.target_scale || 1), digF = L.digFont * (S.dig_scale || 1), symS = S.sym_size;
+  const bs = S.btn_scale || 1, bw = L.btnW * bs, bh = L.btnH * bs, bTop = L.btnCY - bh / 2;
+  const yTop = L.tY - tS / 2, yBot = L.btnCY + bh / 2, halfW = (NSYM - 1) / 2 * k + Math.max(bw, symS) / 2;
+  return { k, tS, tY: L.tY, digF, symS, bw, bh, bTop, bR: L.btnRadius * bs, bF: L.btnFont * bs, yTop, yBot, halfW };
+}
+function computeLayout(S) {
+  const W = window.innerWidth, H = window.innerHeight, g = geom(S);
+  const U = S.scale_frac * Math.min(W / (2 * g.halfW), H / (g.yBot - g.yTop)), P = g.k * U;
+  const top = (H - (g.yBot - g.yTop) * U) / 2 - g.yTop * U, cx = W / 2;
   const colX = i => cx + (i - (NSYM - 1) / 2) * P;
-  return { W, H, U, P, top, cx, colX, symSize: symSize * U,
-    target: { x: cx, y: top + L.tY * U, s: L.tSize * U * (digScale || 1) }, digFont: L.digFont * U * (digScale || 1),
-    digY: top + L.digY * U, symY: top + L.symY * U,
-    btn: i => ({ x: colX(i) - L.btnW * U / 2, y: top + L.btnTop * U, w: L.btnW * U, h: L.btnH * U }) };
+  return { W, H, U, P, top, cx, colX, g, symSize: g.symS * U, digFont: g.digF * U, btnFont: g.bF * U, btnRadius: g.bR * U,
+    target: { x: cx, y: top + g.tY * U, s: g.tS * U }, digY: top + L.digY * U, symY: top + L.symY * U,
+    btn: i => ({ x: colX(i) - g.bw * U / 2, y: top + g.bTop * U, w: g.bw * U, h: g.bh * U }) };
 }
 
 /* ---------------- settings UI ---------------- */
@@ -404,11 +412,13 @@ $('landOpt').checked = guess === 'Smartphone';
 document.querySelectorAll('input[name="device"]').forEach(r => r.addEventListener('change', () => { $('landOpt').checked = radio('device') === 'Smartphone'; }));
 
 function syncSettingsUI() {
-  const lay = computeLayout(+$('scalePct').value / 100, +$('symSize').value, +$('colSpace').value, +$('digScale').value);
-  $('digScaleVal').textContent = `${(+$('digScale').value).toFixed(2)} \u00d7 reference  (key digits \u2248 ${Math.round(lay.digFont)} px font, target \u2248 ${Math.round(lay.target.s)} px)`;
-  $('colSpaceVal').textContent = `${(+$('colSpace').value).toFixed(2)} \u00d7 reference  (column pitch \u2248 ${Math.round(lay.P)} px, gap between buttons \u2248 ${Math.round(lay.P - L.btnW * lay.U)} px)`;
+  const lay = computeLayout(readSettings());
+  $('digScaleVal').textContent = `${(+$('digScale').value).toFixed(2)} \u00d7 reference  (\u2248 ${Math.round(lay.digFont)} px font)`;
+  $('btnScaleVal').textContent = `${(+$('btnScale').value).toFixed(2)} \u00d7 reference  (\u2248 ${Math.round(lay.btn(0).w)} \u00d7 ${Math.round(lay.btn(0).h)} px)`;
+  $('tgtScaleVal').textContent = `${(+$('tgtScale').value).toFixed(2)} \u00d7 reference  (\u2248 ${Math.round(lay.target.s)} px)`;
+  $('colSpaceVal').textContent = `${(+$('colSpace').value).toFixed(2)} \u00d7 reference  (column pitch \u2248 ${Math.round(lay.P)} px, gap between buttons \u2248 ${Math.round(lay.P - lay.btn(0).w)} px)`;
   $('scalePctVal').textContent = `${$('scalePct').value}%  (P \u2248 ${Math.round(lay.P)} px on this screen now)`;
-  $('symSizeVal').textContent = `${(+$('symSize').value).toFixed(2)} \u00d7 P  (\u2248 ${Math.round(lay.symSize)} px)`;
+  $('symSizeVal').textContent = `${(+$('symSize').value).toFixed(2)} \u00d7 U  (\u2248 ${Math.round(lay.symSize)} px)`;
   $('cueWinVal').textContent = `${(+$('cueWin').value).toFixed(1)} \u00d7 P  (\u2248 ${Math.round(+$('cueWin').value * lay.P)} px)`;
   $('cueOpacVal').textContent = `${Math.round(+$('cueOpac').value * 100)}% black outside`;
   $('cueFeatherVal').textContent = `fade width = ${(+$('cueFeather').value).toFixed(2)} \u00d7 P`;
@@ -424,7 +434,7 @@ document.querySelectorAll('#setup input').forEach(i => i.addEventListener('input
 function readSettings() {
   return {
     session_id: $('pid').value.trim(), device_category: radio('device'), condition: radio('cond'),
-    scale_frac: +$('scalePct').value / 100, sym_size: +$('symSize').value, col_spacing: +$('colSpace').value, dig_scale: +$('digScale').value,
+    scale_frac: +$('scalePct').value / 100, sym_size: +$('symSize').value, col_spacing: +$('colSpace').value, dig_scale: +$('digScale').value, btn_scale: +$('btnScale').value, target_scale: +$('tgtScale').value,
     cue_duration_ms: +radio('cuedur'), cue_window_p: +$('cueWin').value, cue_vertical: radio('cueVert'), cue_style: radio('cueStyle'), cue_ring_p: +$('cueRing').value,
     cue_dim_alpha: +$('cueOpac').value, cue_feather_p: +$('cueFeather').value, cue_jitter: +$('cueJitter').value,
     cue_onset_delay_ms: Math.max(0, +$('cueDelay').value || 0),
@@ -448,7 +458,7 @@ const COLUMNS = [
   'session_id','session_start_iso','task','device_category','browser','platform','user_agent','screen_w','screen_h','viewport_w','viewport_h','dpr',
   'max_touch_points','cross_origin_isolated','pointer_type',
   'condition','cue_type','cue_duration_ms_nominal','cue_window_p','cue_window_px','cue_vertical','cue_style','cue_ring_p','cue_dim_alpha','cue_feather_p','cue_jitter','cue_onset_delay_ms',
-  'scale_frac','col_spacing','dig_scale','pitch_px','sym_size_p','err_mode','shuffle_key','iti_ms','countdown_s','test_secs',
+  'scale_frac','col_spacing','dig_scale','btn_scale','target_scale','pitch_px','sym_size_p','err_mode','shuffle_key','iti_ms','countdown_s','test_secs',
   'phase','practice_round','trial_number','attempt_in_trial','key_digits','key_symbols','target_symbol','target_position','correct_digit',
   'response_digit','response_type','correct','first_attempt_correct',
   'tap_x','tap_y','trial_onset_raf_ts','trial_onset_now','phase_start_ts','trial_onset_elapsed_ms',
@@ -492,14 +502,14 @@ function buildTaskDOM() {
   els = { tgt, digs, syms, btns };
 }
 function placeTaskDOM() {
-  const S = state.settings, lay = state.lay = computeLayout(S.scale_frac, S.sym_size, S.col_spacing, S.dig_scale), P = lay.P, U = lay.U;
+  const S = state.settings, lay = state.lay = computeLayout(S), P = lay.P, U = lay.U;
   Object.assign(els.tgt.style, { width: lay.target.s + 'px', height: lay.target.s + 'px', left: (lay.target.x - lay.target.s / 2) + 'px', top: (lay.target.y - lay.target.s / 2) + 'px' });
   for (let i = 0; i < NSYM; i++) {
     const x = lay.colX(i), fs = lay.digFont;
     Object.assign(els.digs[i].style, { width: P + 'px', left: (x - P / 2) + 'px', top: (lay.digY - fs * 0.5) + 'px', fontSize: fs + 'px', height: fs + 'px' });
     Object.assign(els.syms[i].style, { width: lay.symSize + 'px', height: lay.symSize + 'px', left: (x - lay.symSize / 2) + 'px', top: (lay.symY - lay.symSize / 2) + 'px' });
     const b = lay.btn(i);
-    Object.assign(els.btns[i].style, { width: b.w + 'px', height: b.h + 'px', left: b.x + 'px', top: b.y + 'px', fontSize: (L.btnFont * U) + 'px', borderRadius: (L.btnRadius * U) + 'px' });
+    Object.assign(els.btns[i].style, { width: b.w + 'px', height: b.h + 'px', left: b.x + 'px', top: b.y + 'px', fontSize: lay.btnFont + 'px', borderRadius: lay.btnRadius + 'px' });
   }
   if (state.trial && state.trial.cue && state.trial.cue.status === 'on') positionCue(state.trial.cue);
 }
@@ -832,8 +842,50 @@ $('toInstr').addEventListener('click', () => {
 });
 // restart the CSS animation each time an instruction screen is shown
 let instrTimer = null;
+// Example figure drawn with the same geometry (and current size/spacing settings) as the real task. 1 svg unit = U/100.
+const EX = { digits: [6, 3, 7, 4, 1, 2, 9, 5, 8], syms: [2, 5, 0, 7, 4, 8, 3, 6, 1], pos: 2 };
+function buildFig(S, mode) {
+  const g = geom(S), u = 100, k = g.k * u, X = i => (i - (NSYM - 1) / 2) * k;
+  const tS = g.tS * u, tY = g.tY * u, digF = g.digF * u, digY = L.digY * u, symS = g.symS * u, symY = L.symY * u;
+  const bw = g.bw * u, bh = g.bh * u, bTop = g.bTop * u, bR = g.bR * u, bF = g.bF * u;
+  const GR = '#8c8c8c', TX = '#9a9a9a', FS = 48, ans = EX.digits[EX.pos], bi = ans - 1, xm = X(EX.pos), xb = X(bi);
+  const r = tS * 0.6, halfW = g.halfW * u + 30, yA = Math.min(g.yTop * u, -110) - 16, yB = g.yBot * u + 92;
+  const tx = (x, y, str, o = {}) => `<text x="${x}" y="${y}" font-size="${o.fs || FS}" fill="${o.fill || TX}"${o.anchor ? ` text-anchor="${o.anchor}"` : ''} dominant-baseline="central"${o.w ? ` font-weight="${o.w}"` : ''}>${str}</text>`;
+  const lines = (x, y0, arr, cls, fs = FS) => `<text class="${cls}" font-size="${fs}" fill="${TX}">` + arr.map((t, i) => `<tspan x="${x}" y="${y0 + i * fs * 1.12}" dominant-baseline="central">${t}</tspan>`).join('') + '</text>';
+  const badge = (x, y, n) => `<circle cx="${x}" cy="${y}" r="28" fill="${GR}"/>` + tx(x, y + 1, n, { fs: 34, fill: '#fff', anchor: 'middle', w: 700 });
+  const mk = 'iarr' + mode;
+  let o = `<svg class="instrFig" viewBox="${-halfW} ${yA} ${2 * halfW} ${yB - yA}" role="img" aria-label="Example: find the number above the symbol that matches the target, then tap that number (here ${ans}).">`;
+  o += `<defs><marker id="${mk}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="${GR}"/></marker></defs>`;
+  o += `<use href="#s${EX.syms[EX.pos]}" x="${-tS / 2}" y="${tY - tS / 2}" width="${tS}" height="${tS}" style="color:var(--sym)"/>`;
+  for (let i = 0; i < NSYM; i++) {
+    o += tx(X(i), digY, EX.digits[i], { fs: digF, fill: '#2c2c2c', anchor: 'middle' });
+    o += `<use href="#s${EX.syms[i]}" x="${X(i) - symS / 2}" y="${symY - symS / 2}" width="${symS}" height="${symS}" style="color:var(--sym)"/>`;
+    o += `<rect x="${X(i) - bw / 2}" y="${bTop}" width="${bw}" height="${bh}" rx="${bR}" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/>`;
+    o += tx(X(i), bTop + bh / 2, i + 1, { fs: bF, fill: 'rgb(57,36,113)', anchor: 'middle' });
+  }
+  const boxW = Math.min(k * 0.94, Math.max(symS, digF * 0.72) + 34), boxT = digY - digF * 0.45 - 12, boxB = symY + symS / 2 + 12;
+  const c1 = mode === 1 ? 'ist s1' : 'ph ph-c', c2 = mode === 1 ? 'ist s2' : 'ph ph-c';
+  // step 1: target + box around the matching symbol and its number
+  o += `<g class="${c1}"><circle cx="0" cy="${tY}" r="${r}" fill="none" stroke="${GR}" stroke-width="7"/>`;
+  o += tx(-r - 22, tY + 30, 'Target', { anchor: 'end' });
+  o += `<rect x="${xm - boxW / 2}" y="${boxT}" width="${boxW}" height="${boxB - boxT}" rx="20" fill="rgba(0,0,0,.05)" stroke="${GR}" stroke-width="7"/>`;
+  o += `<path d="M${-r * 0.72} ${tY + r * 0.7} C ${-r * 1.1} ${tY + r + 60}, ${xm + boxW / 2 + 70} ${boxT - 40}, ${xm + boxW / 2 + 10} ${boxT + 16}" fill="none" stroke="${GR}" stroke-width="7" stroke-dasharray="16 11" marker-end="url(#${mk})"/>`;
+  o += badge(r + 48, tY - 54, 1) + lines(r + 88, tY - 54, ['Find the number above', 'the symbol that matches', 'the target'], '') + '</g>';
+  // step 2: box -> answer button
+  const yl = bTop - 30;
+  o += `<g class="${c2}"><path d="M${xm} ${boxB} V ${yl - 16} Q ${xm} ${yl} ${xm + 16} ${yl} H ${xb - 16} Q ${xb} ${yl} ${xb} ${yl + 16} V ${bTop - 8}" fill="none" stroke="${GR}" stroke-width="7" stroke-dasharray="16 11" marker-end="url(#${mk})"/>`;
+  o += `<rect x="${xb - bw / 2}" y="${bTop}" width="${bw}" height="${bh}" rx="${bR}" fill="rgba(0,0,0,.07)" stroke="${GR}" stroke-width="7"/>` + tx(xb, bTop + bh / 2, ans, { fs: bF, fill: 'rgb(57,36,113)', anchor: 'middle' });
+  o += badge(xb - 300, g.yBot * u + 50, 2) + tx(xb - 260, g.yBot * u + 51, 'Tap that same number here') + '</g>';
+  if (mode === 2) {
+    const xl = -halfW + 14;
+    o += lines(xl, tY - 80, ['Watch for a brief', 'spotlight. It lights up', 'the area around the', 'matching symbol.'], 'ph ph-a', 46);
+    o += lines(xl, tY, ['This is how it looks:'], 'ph ph-b', 52);
+    o += lines(xl, tY - 92, ['Complete the task', 'as instructed'], 'ph ph-c', FS);
+  }
+  return o + '</svg>';
+}
 function showInstr(n) {
-  const box = $(n === 1 ? 'fig1' : 'fig2'); box.innerHTML = box.innerHTML;
+  const box = $(n === 1 ? 'fig1' : 'fig2'); box.innerHTML = buildFig(state.settings, n);
   // hide the buttons until both steps have been shown once (screen 1: ~4 s; screen 2: spotlight + both steps, ~10.8 s)
   const acts = document.querySelector(n === 1 ? '#instr .actions' : '#instr2 .actions');
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -848,11 +900,12 @@ function showInstr(n) {
 // positioned over the example's matching symbol (column 3 of the figure, no jitter).
 function placeDemoCue() {
   const S = state.settings, svg = $('fig2').querySelector('svg'); if (!svg) return;
-  const r = svg.getBoundingClientRect(), sc = Math.min(r.width / 1110, r.height / 626);
-  const ox = r.left + (r.width - 1110 * sc) / 2, oy = r.top + (r.height - 626 * sc) / 2;
-  const X = x => ox + (x + 110) * sc, Y = y => oy + (y + 12) * sc, P = 100 * sc, F = S.cue_feather_p * P;
-  const cx = X(245), winW = S.cue_window_p * P;
-  const y0 = S.cue_vertical === 'digits' ? Y(236 - 40.5 - 10) : Y(336.4 - 36 - 15), y1 = Y(336.4 + 36 + 15);
+  const vb = svg.viewBox.baseVal, r = svg.getBoundingClientRect(), sc = Math.min(r.width / vb.width, r.height / vb.height);
+  const ox = r.left + (r.width - vb.width * sc) / 2, oy = r.top + (r.height - vb.height * sc) / 2;
+  const X = x => ox + (x - vb.x) * sc, Y = y => oy + (y - vb.y) * sc, g = geom(S), u = 100;
+  const P = g.k * u * sc, cx = X((EX.pos - (NSYM - 1) / 2) * g.k * u), winW = S.cue_window_p * P;
+  const y0 = S.cue_vertical === 'digits' ? Y(L.digY * u - g.digF * u * 0.5 - 0.1 * u) : Y(L.symY * u - g.symS * u / 2 - 0.15 * u);
+  const y1 = Y(L.symY * u + g.symS * u / 2 + 0.15 * u);
   applyCue($('demoCue'), S, cx - winW / 2, cx + winW / 2, y0, y1, P);
 }
 window.addEventListener('resize', () => { if ($('instr2').classList.contains('active')) placeDemoCue(); });
@@ -889,7 +942,7 @@ $('instrStart').addEventListener('click', () => {
     condition: S.condition, cue_type: C ? (S.cue_style === 'ring' ? 'rect_dimming_ring' : 'rect_peripheral_dimming_fullscreen') : '', cue_duration_ms_nominal: C ? S.cue_duration_ms : '',
     cue_window_p: C ? S.cue_window_p : '', cue_vertical: C ? S.cue_vertical : '', cue_style: C ? S.cue_style : '', cue_ring_p: C && S.cue_style === 'ring' ? S.cue_ring_p : '', cue_dim_alpha: C ? S.cue_dim_alpha : '',
     cue_feather_p: C ? S.cue_feather_p : '', cue_jitter: C ? S.cue_jitter : '', cue_onset_delay_ms: C ? S.cue_onset_delay_ms : '',
-    scale_frac: S.scale_frac, col_spacing: S.col_spacing, dig_scale: S.dig_scale, sym_size_p: S.sym_size, err_mode: S.err_mode, shuffle_key: S.shuffle_key ? 1 : 0, iti_ms: S.iti_ms,
+    scale_frac: S.scale_frac, col_spacing: S.col_spacing, dig_scale: S.dig_scale, btn_scale: S.btn_scale, target_scale: S.target_scale, sym_size_p: S.sym_size, err_mode: S.err_mode, shuffle_key: S.shuffle_key ? 1 : 0, iti_ms: S.iti_ms,
     countdown_s: S.countdown_s, test_secs: S.test_secs
   };
   gateThenStart('practice');
