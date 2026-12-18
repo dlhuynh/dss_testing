@@ -91,6 +91,8 @@
   .ph { opacity:0; transition:opacity .4s; } .ph.on { opacity:1; }
   .tryMsg { font-size:1.7rem; font-weight:600; color:#333; padding:18vh 0; }
   .tryHi { animation:tryPulse 1.1s ease-in-out infinite; }
+  .tryHand { animation:tryHand .9s ease-in-out infinite; }
+  @keyframes tryHand { 0%, 100% { opacity:1; } 50% { opacity:.15; } }
   @keyframes tryPulse { 0%, 100% { stroke-opacity:1; } 50% { stroke-opacity:.35; } }
   .ilead { margin:4px auto 8px; max-width:620px; font-size:1rem; color:#444; }
   @keyframes ist1 { 0% { opacity:0; } 4%, 92% { opacity:1; } 100% { opacity:0; } }
@@ -128,7 +130,7 @@
 <section id="setup" class="screen active">
 <div class="panel">
   <h1>Digit Symbol Substitution · Spatial-Cue Device Calibration</h1>
-  <p class="sub"><b>Testing version · build 2026-12-18j</b> · Configure the session, then start. All data stay in this browser until you export. <a href="https://dlhuynh.github.io/trails-a/">Trails A version</a></p>
+  <p class="sub"><b>Testing version · build 2026-12-18k</b> · Configure the session, then start. All data stay in this browser until you export. <a href="https://dlhuynh.github.io/trails-a/">Trails A version</a></p>
 
   <fieldset>
     <legend>Session</legend>
@@ -147,7 +149,7 @@
     <legend>Stimulus</legend>
     <div class="row"><label for="scalePct">Stimulus size</label>
       <div><input id="scalePct" type="range" min="40" max="100" step="1" value="82"><span class="val" id="scalePctVal"></span></div></div>
-    <div class="row"><span></span><span class="note">% of the largest size that fits the screen. The layout keeps the proportions measured from the BrainCheck Assess reference screen (73% reproduces its size on that window; default 70%). Unit P = column pitch.</span></div>
+    <div class="row"><span></span><span class="note">% of the largest size that fits the screen. The layout keeps the proportions measured from the BrainCheck Assess reference screen (73% reproduces its size on that window). Default 82% on a smartphone, 60% on a tablet or computer; it resets when you change the device category. Unit P = column pitch.</span></div>
     <div class="row"><label for="symSize">Key symbol size</label>
       <div><input id="symSize" type="range" min="0.4" max="1.4" step="0.02" value="1.04"><span class="val" id="symSizeVal"></span></div></div>
     <div class="row"><label for="colSpace">Column spacing</label>
@@ -413,7 +415,12 @@ const guess = guessDevice();
 $('deviceGuess').textContent = `Auto-detected guess: ${guess} (please confirm)`;
 const guessEl = document.querySelector(`input[name="device"][value="${guess}"]`); if (guessEl) guessEl.checked = true;
 $('landOpt').checked = guess === 'Smartphone';
-document.querySelectorAll('input[name="device"]').forEach(r => r.addEventListener('change', () => { $('landOpt').checked = radio('device') === 'Smartphone'; }));
+// default display area: 82% on smartphones, 60% on tablets and computers (reset whenever the device category changes)
+const scaleDefault = d => d === 'Smartphone' ? 82 : 60;
+$('scalePct').value = scaleDefault(guess);
+document.querySelectorAll('input[name="device"]').forEach(r => r.addEventListener('change', () => {
+  $('landOpt').checked = radio('device') === 'Smartphone'; $('scalePct').value = scaleDefault(radio('device')); syncSettingsUI();
+}));
 
 function syncSettingsUI() {
   const lay = computeLayout(readSettings());
@@ -851,6 +858,8 @@ const EX = { digits: [6, 3, 7, 4, 1, 2, 9, 5, 8], syms: [2, 5, 0, 7, 4, 8, 3, 6,
 // practice-try example on screen 2 (match on the right, answer 5)
 const EX2 = { digits: [4, 8, 1, 9, 6, 3, 5, 2, 7], syms: [6, 1, 3, 8, 0, 7, 2, 5, 4], pos: 6 };
 // mode 1 = how-to-play (animated steps); 2 = spotlight demo (no steps); 3 = your-turn try (steps shown by script, tappable)
+// pointing hand (Material Icons "touch_app", Apache-2.0), 24x24, fingertip at (11.5, 5)
+const HAND = 'M10 7.5c0-.83.67-1.5 1.5-1.5S13 6.67 13 7.5v6h1.76c.19 0 .37.04.54.11l4.54 2.26c.53.22.91.76.91 1.38 0 .06-.01.13-.02.2l-.75 5.27c-.11.73-.69 1.28-1.44 1.28h-6.79c-.41 0-.79-.17-1.06-.44l-4.94-4.94.79-.8c.2-.2.48-.33.79-.33.09 0 .16.02.24.03l3.43.72V7.5z';
 let _mctx = null;
 function textW(arr, fs) {   // widest line in svg units (font-size fs == px at 1:1)
   if (!_mctx) _mctx = document.createElement('canvas').getContext('2d');
@@ -863,7 +872,7 @@ function buildFig(S, mode, ex = EX) {
   const bw = g.bw * u, bh = g.bh * u, bTop = g.bTop * u, bR = g.bR * u, bF = g.bF * u;
   const GR = '#8c8c8c', TX = '#9a9a9a', FS = 48, ans = ex.digits[ex.pos], bi = ans - 1, xm = X(ex.pos), xb = X(bi);
   const sL = ex.pos <= (NSYM - 1) / 2 ? 1 : -1;   // 1: match on the left half -> step-1 text on the left
-  const r = tS * 0.6, halfW = g.halfW * u + 30, yA = Math.min(g.yTop * u, -110) - 16, yB = g.yBot * u + 20;
+  const r = tS * 0.6, halfW = g.halfW * u + 30, yA = Math.min(g.yTop * u, -110) - 16, yB = g.yBot * u + (mode === 3 ? 150 : 20);
   const tx = (x, y, str, o = {}) => `<text x="${x}" y="${y}" font-size="${o.fs || FS}" fill="${o.fill || TX}"${o.anchor ? ` text-anchor="${o.anchor}"` : ''} dominant-baseline="central"${o.w ? ` font-weight="${o.w}"` : ''}>${str}</text>`;
   const lines = (x, y0, arr, cls, fs = FS, anchor) => `<text class="${cls}" font-size="${fs}" fill="${TX}"${anchor ? ` text-anchor="${anchor}"` : ''}>` + arr.map((t, i) => `<tspan x="${x}" y="${y0 + i * fs * 1.12}" dominant-baseline="central">${t}</tspan>`).join('') + '</text>';
   const badge = (x, y, n) => `<circle cx="${x}" cy="${y}" r="28" fill="${GR}"/>` + tx(x, y + 1, n, { fs: 34, fill: '#fff', anchor: 'middle', w: 700 });
@@ -899,10 +908,14 @@ function buildFig(S, mode, ex = EX) {
   const ly = yl - 32, lx = d >= 0 ? xm + boxW / 2 + 20 : xm - boxW / 2 - 20 - 600;
   o += badge(lx + 26, ly, 2) + tx(lx + 64, ly + 1, 'Tap that same number here', { fs: 44 }) + '</g>';
   }
+  if (mode === 3) {   // flickering hand pointing at the correct answer (shown with step 2)
+    const hs = 8.5, tipY = bTop + bh * 0.72;
+    o += `<g class="ph ph-s2" style="pointer-events:none"><g class="tryHand" transform="translate(${xb - 11.5 * hs} ${tipY - 5 * hs}) scale(${hs})"><path d="${HAND}" fill="#2b2b2b" stroke="#fff" stroke-width="0.7" stroke-linejoin="round"/></g></g>`;
+  }
   if (mode === 3) o += `<rect id="tryFb" x="0" y="${bTop}" width="${bw}" height="${bh}" rx="${bR}" fill="none" stroke="#c62828" stroke-width="7" opacity="0"/>`;
   if (mode === 2) {
     const xl = -halfW + 14;
-    o += lines(xl, tY - 80, ['Watch for a brief', 'spotlight. It lights up', 'the area around the', 'matching symbol.'], 'ph ph-a', 46);
+    o += lines(xl, tY - 80, ['Watch for a brief', 'spotlight. It helps you', 'find the matching item.'], 'ph ph-a', 46);
     o += lines(xl, tY, ['This is how it looks:'], 'ph ph-b', 52);
   }
   return o + '</svg>';
