@@ -66,6 +66,7 @@
   /* Rectangular peripheral-dimming cue (like Trails A): full-screen translucent black overlay with a soft-edged rectangular
      hole over the matching symbol and its two neighbours. Everything inside the hole is untouched. */
   #cue { position:fixed; inset:0; pointer-events:none; visibility:hidden; z-index:5; }
+  .cueIn { position:absolute; inset:0; }
   #hud { position:absolute; left:calc(10px + env(safe-area-inset-left)); top:calc(6px + env(safe-area-inset-top)); font-size:13px; color:#888; pointer-events:none; font-variant-numeric:tabular-nums; z-index:6; }
   #task.clean #hud { display:none; }
   #task.clean #exitBtn { opacity:.18; }
@@ -173,6 +174,15 @@
           <label><input type="radio" name="cueVert" value="symbols"><span>Symbols only</span></label>
         </div>
       </div>
+      <div class="row"><label>Cue style</label>
+        <div class="seg">
+          <label><input type="radio" name="cueStyle" value="ring" checked><span>Dimming ring</span></label>
+          <label><input type="radio" name="cueStyle" value="full"><span>Dim everything outside</span></label>
+        </div>
+      </div>
+      <div class="row"><label for="cueRing">Ring width</label>
+        <div><input id="cueRing" type="range" min="0" max="1.5" step="0.05" value="0.15"><span class="val" id="cueRingVal"></span></div></div>
+      <div class="row"><span></span><span class="note">Dimming ring: the screen stays white everywhere, including inside the spotlight; only a soft gray ring around the spotlight is darkened. Ring width = fully darkened part (× P); each side also fades in and out over the edge softness.</span></div>
       <div class="row"><label for="cueOpac">Dimming intensity</label>
         <div><input id="cueOpac" type="range" min="0.03" max="0.5" step="0.01" value="0.1"><span class="val" id="cueOpacVal"></span></div></div>
       <div class="row"><label for="cueFeather">Edge softness</label>
@@ -252,7 +262,7 @@
       <button id="instrStart">Start practice</button>
     </div>
   </div></div>
-  <div id="demoCue" class="ist2s b0" style="position:fixed;inset:0;pointer-events:none;z-index:5"></div>
+  <div id="demoCue" class="ist2s b0" style="position:fixed;inset:0;pointer-events:none;z-index:5"><div class="cueIn"></div></div>
 </section>
 
 <!-- ============ PRACTICE DONE ============ -->
@@ -292,7 +302,7 @@
   <div id="hud"></div>
   <button id="exitBtn">End session</button>
   <div id="arena"></div>
-  <div id="cue"></div>
+  <div id="cue"><div class="cueIn"></div></div>
   <div id="rotOverlay"><div><h1>Please turn your phone back sideways</h1><p>The task will continue when the phone is horizontal.</p></div></div>
 </section>
 
@@ -392,6 +402,8 @@ function syncSettingsUI() {
   $('cueOpacVal').textContent = `${Math.round(+$('cueOpac').value * 100)}% black outside`;
   $('cueFeatherVal').textContent = `fade width = ${(+$('cueFeather').value).toFixed(2)} \u00d7 P`;
   $('cueJitterVal').textContent = (+$('cueJitter').value).toFixed(2);
+  $('cueRingVal').textContent = `${(+$('cueRing').value).toFixed(2)} \u00d7 P solid + 2 \u00d7 ${(+$('cueFeather').value).toFixed(2)} \u00d7 P fade`;
+  $('cueRing').disabled = radio('cueStyle') !== 'ring';
   const ctrl = radio('cond') === 'Controlled';
   $('cueSettings').style.opacity = ctrl ? 1 : .45;
   $('cueSettings').querySelectorAll('input').forEach(i => i.disabled = !ctrl);
@@ -402,7 +414,7 @@ function readSettings() {
   return {
     session_id: $('pid').value.trim(), device_category: radio('device'), condition: radio('cond'),
     scale_frac: +$('scalePct').value / 100, sym_size: +$('symSize').value,
-    cue_duration_ms: +radio('cuedur'), cue_window_p: +$('cueWin').value, cue_vertical: radio('cueVert'),
+    cue_duration_ms: +radio('cuedur'), cue_window_p: +$('cueWin').value, cue_vertical: radio('cueVert'), cue_style: radio('cueStyle'), cue_ring_p: +$('cueRing').value,
     cue_dim_alpha: +$('cueOpac').value, cue_feather_p: +$('cueFeather').value, cue_jitter: +$('cueJitter').value,
     cue_onset_delay_ms: Math.max(0, +$('cueDelay').value || 0),
     n_practice: Math.max(1, Math.min(30, Math.round(+$('nPractice').value || 5))),
@@ -424,7 +436,7 @@ updateStoredInfo();
 const COLUMNS = [
   'session_id','session_start_iso','task','device_category','browser','platform','user_agent','screen_w','screen_h','viewport_w','viewport_h','dpr',
   'max_touch_points','cross_origin_isolated','pointer_type',
-  'condition','cue_type','cue_duration_ms_nominal','cue_window_p','cue_window_px','cue_vertical','cue_dim_alpha','cue_feather_p','cue_jitter','cue_onset_delay_ms',
+  'condition','cue_type','cue_duration_ms_nominal','cue_window_p','cue_window_px','cue_vertical','cue_style','cue_ring_p','cue_dim_alpha','cue_feather_p','cue_jitter','cue_onset_delay_ms',
   'scale_frac','pitch_px','sym_size_p','err_mode','shuffle_key','iti_ms','countdown_s','test_secs',
   'phase','practice_round','trial_number','attempt_in_trial','key_digits','key_symbols','target_symbol','target_position','correct_digit',
   'response_digit','response_type','correct','first_attempt_correct',
@@ -499,6 +511,29 @@ function maskGrad(dir, a0, a1, F) {
   st.push('rgba(0,0,0,1) 100%');
   return `linear-gradient(${dir}, ${st.join(', ')})`;
 }
+// Opaque inside [a0, a1], smoothstep fade to transparent over F outside each edge.
+function maskGradIn(dir, a0, a1, F) {
+  const st = ['rgba(0,0,0,0) 0px'];
+  for (let k = 8; k >= 0; k--) { const u = k / 8, e = 1 - u * u * (3 - 2 * u); st.push(`rgba(0,0,0,${e.toFixed(4)}) ${(a0 - F * u).toFixed(1)}px`); }
+  for (let k = 0; k <= 8; k++) { const u = k / 8, e = 1 - u * u * (3 - 2 * u); st.push(`rgba(0,0,0,${e.toFixed(4)}) ${(a1 + F * u).toFixed(1)}px`); }
+  st.push('rgba(0,0,0,0) 100%');
+  return `linear-gradient(${dir}, ${st.join(', ')})`;
+}
+// Draw the cue on an overlay (outer element + .cueIn child; nested masks multiply).
+//  'full': child dims everything outside the window [x0,x1]x[y0,y1] (soft edges F).
+//  'ring': same, but the outer element only lets through a band of solid width T (+ fade F) around the window,
+//          so the screen stays white inside the window and beyond the ring.
+function applyCue(outer, S, x0, x1, y0, y1, P) {
+  const F = S.cue_feather_p * P, inner = outer.firstElementChild;
+  inner.style.background = `rgba(0,0,0,${S.cue_dim_alpha})`;
+  const m = `${maskGrad('to right', x0, x1, F)}, ${maskGrad('to bottom', y0, y1, F)}`;
+  inner.style.webkitMaskImage = m; inner.style.maskImage = m; inner.style.webkitMaskComposite = 'source-over'; inner.style.maskComposite = 'add';
+  if (S.cue_style === 'ring') {
+    const T = S.cue_ring_p * P, e = F + T;
+    const o = `${maskGradIn('to right', x0 - e, x1 + e, F)}, ${maskGradIn('to bottom', y0 - e, y1 + e, F)}`;
+    outer.style.webkitMaskImage = o; outer.style.maskImage = o; outer.style.webkitMaskComposite = 'source-in'; outer.style.maskComposite = 'intersect';
+  } else { outer.style.webkitMaskImage = 'none'; outer.style.maskImage = 'none'; }
+}
 function newCue(t, refTs) {
   const S = state.settings, P = state.lay.P;
   const winW = S.cue_window_p * P, symW = S.sym_size * P;
@@ -514,10 +549,7 @@ function positionCue(c) {
   const y0 = S.cue_vertical === 'digits' ? lay.digY - L.digFont * P * 0.5 - 0.1 * P : lay.symY - lay.symSize / 2 - 0.15 * P;
   const y1 = lay.symY + lay.symSize / 2 + 0.15 * P;
   c.cx = cx; c.offPx = c.offP * P; c.winPx = winW; c.y0 = y0; c.y1 = y1;
-  cueEl.style.background = `rgba(0,0,0,${S.cue_dim_alpha})`;
-  const mask = `${maskGrad('to right', cx - winW / 2, cx + winW / 2, F)}, ${maskGrad('to bottom', y0, y1, F)}`;
-  cueEl.style.webkitMaskImage = mask; cueEl.style.maskImage = mask;
-  cueEl.style.webkitMaskComposite = 'source-over'; cueEl.style.maskComposite = 'add';
+  applyCue(cueEl, S, cx - winW / 2, cx + winW / 2, y0, y1, P);
 }
 function cueLoop(c, ts) {
   const t = state.trial; if (!state.running || !t || t.cue !== c) return;
@@ -799,10 +831,7 @@ function placeDemoCue() {
   const X = x => ox + (x + 10) * sc, Y = y => oy + (y + 12) * sc, P = 100 * sc, F = S.cue_feather_p * P;
   const cx = X(245), winW = S.cue_window_p * P;
   const y0 = S.cue_vertical === 'digits' ? Y(236 - 40.5 - 10) : Y(336.4 - 36 - 15), y1 = Y(336.4 + 36 + 15);
-  const d = $('demoCue');
-  d.style.background = `rgba(0,0,0,${S.cue_dim_alpha})`;
-  const mask = `${maskGrad('to right', cx - winW / 2, cx + winW / 2, F)}, ${maskGrad('to bottom', y0, y1, F)}`;
-  d.style.webkitMaskImage = mask; d.style.maskImage = mask; d.style.webkitMaskComposite = 'source-over'; d.style.maskComposite = 'add';
+  applyCue($('demoCue'), S, cx - winW / 2, cx + winW / 2, y0, y1, P);
 }
 window.addEventListener('resize', () => { if ($('instr2').classList.contains('active')) placeDemoCue(); });
 $('instrOk').addEventListener('click', () => {
@@ -816,8 +845,8 @@ $('instrStart').addEventListener('click', () => {
   const C = S.condition === 'Controlled';
   state.envRow = {
     session_id: S.session_id, session_start_iso: state.sessionStartIso, task: 'DSST', device_category: S.device_category, ...browserInfo(),
-    condition: S.condition, cue_type: C ? 'rect_peripheral_dimming_fullscreen' : '', cue_duration_ms_nominal: C ? S.cue_duration_ms : '',
-    cue_window_p: C ? S.cue_window_p : '', cue_vertical: C ? S.cue_vertical : '', cue_dim_alpha: C ? S.cue_dim_alpha : '',
+    condition: S.condition, cue_type: C ? (S.cue_style === 'ring' ? 'rect_dimming_ring' : 'rect_peripheral_dimming_fullscreen') : '', cue_duration_ms_nominal: C ? S.cue_duration_ms : '',
+    cue_window_p: C ? S.cue_window_p : '', cue_vertical: C ? S.cue_vertical : '', cue_style: C ? S.cue_style : '', cue_ring_p: C && S.cue_style === 'ring' ? S.cue_ring_p : '', cue_dim_alpha: C ? S.cue_dim_alpha : '',
     cue_feather_p: C ? S.cue_feather_p : '', cue_jitter: C ? S.cue_jitter : '', cue_onset_delay_ms: C ? S.cue_onset_delay_ms : '',
     scale_frac: S.scale_frac, sym_size_p: S.sym_size, err_mode: S.err_mode, shuffle_key: S.shuffle_key ? 1 : 0, iti_ms: S.iti_ms,
     countdown_s: S.countdown_s, test_secs: S.test_secs
