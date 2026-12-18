@@ -93,14 +93,14 @@
   @keyframes ist1 { 0% { opacity:0; } 4%, 92% { opacity:1; } 100% { opacity:0; } }
   @keyframes ist2 { 0%, 32% { opacity:0; } 38%, 92% { opacity:1; } 100% { opacity:0; } }
   @media (prefers-reduced-motion: reduce) { .ist, .ist2s { animation:none; opacity:1; } .b0 { opacity:0 !important; } }
+  /* short landscape screens (phones): keep the example centred, buttons centred below it */
   @media (max-height:500px) and (orientation:landscape) {
-    .instrBox { max-width:none; display:grid; grid-template-columns: 1.15fr 1fr; gap:4px 18px; align-items:center; text-align:left; }
-    .instrBox h1 { grid-column:1 / -1; font-size:1.1rem; margin:0; text-align:center; }
-    #fig1, #fig2 { grid-column:1; grid-row:2 / span 6; } .instrFig { max-height:78vh; }
-    .instrBox .ilead, .instrBox .actions { grid-column:2; }
-    #instr2 #fig2 { grid-row:1 / span 2; } #instr2 .actions { grid-row:1 / span 2; align-self:center; }
-    .isub, .instrBox .note, .ilead { font-size:.8rem; margin:2px 0; } .instrBox .actions { justify-content:flex-start !important; margin-top:4px !important; }
-    .instrBox .actions button { padding:8px 14px; }
+    .instrWrap { padding:calc(6px + env(safe-area-inset-top)) 12px 8px; }
+    .instrBox h1 { font-size:1.05rem; margin:0 0 2px; }
+    .instrFig { max-height:calc(100vh - 96px); max-height:calc(100dvh - 96px); }
+    #instr2 .instrFig { max-height:calc(100vh - 72px); max-height:calc(100dvh - 72px); }
+    .instrBox .actions { margin-top:10px !important; }
+    .instrBox .actions button { padding:7px 14px; font-size:.95rem; }
   }
 </style>
 </head>
@@ -125,7 +125,7 @@
 <section id="setup" class="screen active">
 <div class="panel">
   <h1>Digit Symbol Substitution · Spatial-Cue Device Calibration</h1>
-  <p class="sub"><b>Testing version · build 2026-12-18b</b> · Configure the session, then start. All data stay in this browser until you export. <a href="https://dlhuynh.github.io/trails-a/">Trails A version</a></p>
+  <p class="sub"><b>Testing version · build 2026-12-18c</b> · Configure the session, then start. All data stay in this browser until you export. <a href="https://dlhuynh.github.io/trails-a/">Trails A version</a></p>
 
   <fieldset>
     <legend>Session</legend>
