@@ -128,7 +128,7 @@
 <section id="setup" class="screen active">
 <div class="panel">
   <h1>Digit Symbol Substitution · Spatial-Cue Device Calibration</h1>
-  <p class="sub"><b>Testing version · build 2026-12-18i</b> · Configure the session, then start. All data stay in this browser until you export. <a href="https://dlhuynh.github.io/trails-a/">Trails A version</a></p>
+  <p class="sub"><b>Testing version · build 2026-12-18j</b> · Configure the session, then start. All data stay in this browser until you export. <a href="https://dlhuynh.github.io/trails-a/">Trails A version</a></p>
 
   <fieldset>
     <legend>Session</legend>
@@ -851,6 +851,12 @@ const EX = { digits: [6, 3, 7, 4, 1, 2, 9, 5, 8], syms: [2, 5, 0, 7, 4, 8, 3, 6,
 // practice-try example on screen 2 (match on the right, answer 5)
 const EX2 = { digits: [4, 8, 1, 9, 6, 3, 5, 2, 7], syms: [6, 1, 3, 8, 0, 7, 2, 5, 4], pos: 6 };
 // mode 1 = how-to-play (animated steps); 2 = spotlight demo (no steps); 3 = your-turn try (steps shown by script, tappable)
+let _mctx = null;
+function textW(arr, fs) {   // widest line in svg units (font-size fs == px at 1:1)
+  if (!_mctx) _mctx = document.createElement('canvas').getContext('2d');
+  _mctx.font = `${fs}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
+  return Math.max(...arr.map(t => _mctx.measureText(t).width)) * 1.03;
+}
 function buildFig(S, mode, ex = EX) {
   const g = geom(S), u = 100, k = g.k * u, X = i => (i - (NSYM - 1) / 2) * k;
   const tS = g.tS * u, tY = g.tY * u, digF = g.digF * u, digY = L.digY * u, symS = g.symS * u, symY = L.symY * u;
@@ -879,8 +885,10 @@ function buildFig(S, mode, ex = EX) {
   o += sL > 0 ? tx(r + 22, tY + 30, 'Target') : tx(-r - 22, tY + 30, 'Target', { anchor: 'end' });
   o += `<rect x="${xm - boxW / 2}" y="${boxT}" width="${boxW}" height="${boxB - boxT}" rx="20" fill="rgba(0,0,0,.05)" stroke="${GR}" stroke-width="7"/>`;
   o += `<path d="M${-sL * r * 0.72} ${tY + r * 0.7} C ${-sL * r * 1.1} ${tY + r + 60}, ${xm + sL * (boxW / 2 + 70)} ${boxT - 40}, ${xm + sL * (boxW / 2 + 10)} ${boxT + 16}" fill="none" stroke="${GR}" stroke-width="7" stroke-dasharray="16 11" marker-end="url(#${mk})"/>`;
-  const xs = sL > 0 ? -halfW + 14 : halfW - 14 - 480;
-  o += badge(xs + 28, tY - 96, 1) + lines(xs + 70, tY - 96, ['Find the number', 'above the symbol', 'that matches', 'the target'], '') + '</g>';
+  // step-1 text hugs the dashed arrow: its inner edge sits ~130 units from the centre line, beside the arrow
+  const t1 = ['Find the number', 'above the symbol', 'that matches', 'the target'], w1 = textW(t1, FS), y1 = tY - 46;
+  const xs = sL > 0 ? -130 - w1 : 130 + 70;   // x where the text starts (left-aligned)
+  o += badge(sL > 0 ? xs - 42 : 130 + 28, y1, 1) + lines(xs, y1, t1, '') + '</g>';
   // step 2: box -> answer button
   const yl = bTop - 30, d = Math.sign(xb - xm);
   const conn = d === 0 ? `M${xm} ${boxB} V ${bTop - 8}` : `M${xm} ${boxB} V ${yl - 16} Q ${xm} ${yl} ${xm + 16 * d} ${yl} H ${xb - 16 * d} Q ${xb} ${yl} ${xb} ${yl + 16} V ${bTop - 8}`;
