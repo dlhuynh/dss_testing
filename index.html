@@ -130,7 +130,7 @@
 <section id="setup" class="screen active">
 <div class="panel">
   <h1>Digit Symbol Substitution · Spatial-Cue Device Calibration</h1>
-  <p class="sub"><b>Testing version · build 2026-12-18k</b> · Configure the session, then start. All data stay in this browser until you export. <a href="https://dlhuynh.github.io/trails-a/">Trails A version</a></p>
+  <p class="sub"><b>Testing version · build 2026-12-18l</b> · Configure the session, then start. All data stay in this browser until you export. <a href="https://dlhuynh.github.io/trails-a/">Trails A version</a></p>
 
   <fieldset>
     <legend>Session</legend>
@@ -234,6 +234,16 @@
       <div><input id="readyDelay" type="number" min="0" max="10000" step="250" value="2000" style="max-width:120px"></div></div>
   </fieldset>
 
+  <fieldset>
+    <legend>Data upload (optional)</legend>
+    <div class="row"><label for="upUrl">Upload URL</label><input id="upUrl" type="text" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></div>
+    <div class="row"><label for="upKey">Upload key</label><input id="upKey" type="text" autocomplete="off" spellcheck="false" placeholder="shared secret set in the script"></div>
+    <div class="row"><label for="upAuto">Automatic</label>
+      <div><label><input id="upAuto" type="checkbox" checked> upload each session's CSV when the session ends (saved to Google Drive and/or emailed, as set in the script)</label></div></div>
+    <div class="row"><span></span><div><button type="button" class="secondary" id="upTest">Test connection</button> <span class="note" id="upTestMsg"></span></div></div>
+    <div class="row"><span></span><span class="note">Uses a Google Apps Script web app that you deploy under your own Google account. These three settings are remembered in this browser. Data always stay stored locally too, so you can still download them if an upload fails.</span></div>
+  </fieldset>
+
   <div class="err" id="setupErr"></div>
   <div class="actions">
     <button id="toInstr">Continue to instructions</button>
@@ -332,10 +342,12 @@
   <div class="actions" style="justify-content:center">
     <button id="exportBtn">Download CSV</button>
     <button id="shareBtn" style="display:none">Share / Save CSV…</button>
+    <button id="uploadBtn" style="display:none">Upload this session</button>
     <button class="secondary" id="copyBtn">Copy CSV to clipboard</button>
     <button class="secondary" id="showBtn">Show CSV text</button>
     <button class="secondary" id="newBtn">New session</button>
   </div>
+  <p class="note" id="uploadMsg" style="font-weight:600"></p>
   <p class="note" id="exportMsg"></p>
   <textarea id="csvText" style="display:none" readonly></textarea>
   <div class="actions" style="justify-content:center">
@@ -494,6 +506,51 @@ function exportCSV(msgEl) {
     if (msgEl) msgEl.textContent = `Download started (${rows.length} rows). If nothing downloaded, use "Share", "Copy CSV" or "Show CSV text".`;
   } catch (e) { if (msgEl) msgEl.textContent = 'Download blocked: ' + e.message + ' \u2014 use Copy or Show CSV.'; }
 }
+
+/* ---------------- upload to Google Drive / email (Apps Script web app) ---------------- */
+const UP_KEY = 'dssTesting_upload_v1';
+try { const u = JSON.parse(localStorage.getItem(UP_KEY) || '{}'); if (u.url) $('upUrl').value = u.url; if (u.key) $('upKey').value = u.key; if (u.auto === false) $('upAuto').checked = false; } catch (e) {}
+function upCfg() { return { url: $('upUrl').value.trim(), key: $('upKey').value.trim(), auto: $('upAuto').checked }; }
+['upUrl', 'upKey', 'upAuto'].forEach(id => $(id).addEventListener('change', () => { try { localStorage.setItem(UP_KEY, JSON.stringify(upCfg())); } catch (e) {} }));
+function csvOf(list) { const lines = [COLUMNS.join(',')]; for (const r of list) lines.push(COLUMNS.map(c => csvEscape(r[c])).join(',')); return lines.join('\r\n'); }
+// POST as text/plain (a "simple" request: no CORS preflight); the script replies with JSON.
+async function uploadCSV(list, opts = {}) {
+  const c = upCfg();
+  if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(c.url)) throw new Error('Upload URL should be the Apps Script web-app URL (https://script.google.com/macros/s/…/exec).');
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 30000);
+  try {
+    const body = JSON.stringify({ key: c.key, test: !!opts.test, filename: opts.filename || csvFilename(), session_id: opts.sessionId || '', rows: list.length, csv: csvOf(list) });
+    const r = await fetch(c.url, { method: 'POST', body, signal: ctl.signal, redirect: 'follow' });
+    let j = null; try { j = await r.json(); } catch (e) {}
+    if (!j) throw new Error(`unexpected reply (HTTP ${r.status}). Check that the web app is deployed with access "Anyone".`);
+    if (!j.ok) throw new Error(j.error || 'rejected by the script');
+    return j;
+  } catch (e) { throw e.name === 'AbortError' ? new Error('timed out (no reply in 30 s)') : e; }
+  finally { clearTimeout(to); }
+}
+function sessionRows() {
+  const sid = state.settings ? state.settings.session_id : '';
+  return rows.filter(r => r.session_id === sid && r.session_start_iso === state.sessionStartIso);
+}
+async function uploadSession(auto) {
+  const msg = $('uploadMsg'), list = sessionRows();
+  if (!list.length) { msg.textContent = auto ? '' : 'Nothing to upload for this session.'; return; }
+  msg.style.color = ''; msg.textContent = `Uploading ${list.length} rows\u2026`; $('uploadBtn').disabled = true;
+  try {
+    const j = await uploadCSV(list, { sessionId: state.settings.session_id });
+    const where = [j.saved ? 'saved to Google Drive' : '', j.emailed ? 'emailed' : ''].filter(Boolean).join(' and ') || 'received';
+    msg.style.color = '#2e7d32'; msg.textContent = `\u2713 Uploaded: ${j.file || ''} (${list.length} rows) ${where}.`;
+  } catch (e) {
+    msg.style.color = '#b00020'; msg.textContent = `Upload failed: ${e.message} The data are still stored on this device \u2014 use "Upload this session" to retry, or Download / Share.`;
+  } finally { $('uploadBtn').disabled = false; }
+}
+$('uploadBtn').addEventListener('click', () => uploadSession(false));
+$('upTest').addEventListener('click', async () => {
+  const m = $('upTestMsg'); m.style.color = ''; m.textContent = 'Testing\u2026';
+  try { const j = await uploadCSV([], { test: true, filename: 'connection_test.csv' });
+    m.style.color = '#2e7d32'; m.textContent = `\u2713 Connected. Drive folder: ${j.drive || 'not set'}; email to: ${j.email || 'not set'}.`;
+  } catch (e) { m.style.color = '#b00020'; m.textContent = 'Failed: ' + e.message; }
+});
 
 /* ---------------- state ---------------- */
 const state = { settings: null, envRow: null, sessionStartIso: null, phase: null, practiceRound: 0, running: false, ph: null, trial: null };
@@ -784,6 +841,8 @@ function endSession() {
   if (state.running) { state.running = false; if (state.ph) { if (state.trial) abortCue(state.trial.cue, 'session_ended'); finalizeRows(state.ph); } }
   gateToken++; state.ph = null; state.trial = null; cueEl.style.visibility = 'hidden'; $('rotOverlay').style.display = 'none';
   renderSummary(); show('done');
+  const c = upCfg(); $('uploadBtn').style.display = c.url ? '' : 'none'; $('uploadMsg').textContent = '';
+  if (c.url && c.auto) uploadSession(true);
 }
 
 /* ---------------- landscape gate + countdown ---------------- */
