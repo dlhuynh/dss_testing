@@ -89,6 +89,9 @@
   @keyframes isb1 { 0%, 43% { opacity:0; } 46.5%, 94% { opacity:1; } 100% { opacity:0; } }
   @keyframes isb2 { 0%, 59.4% { opacity:0; } 63%, 94% { opacity:1; } 100% { opacity:0; } }
   .ph { opacity:0; transition:opacity .4s; } .ph.on { opacity:1; }
+  .tryMsg { font-size:1.7rem; font-weight:600; color:#333; padding:18vh 0; }
+  .tryHi { animation:tryPulse 1.1s ease-in-out infinite; }
+  @keyframes tryPulse { 0%, 100% { stroke-opacity:1; } 50% { stroke-opacity:.35; } }
   .ilead { margin:4px auto 8px; max-width:620px; font-size:1rem; color:#444; }
   @keyframes ist1 { 0% { opacity:0; } 4%, 92% { opacity:1; } 100% { opacity:0; } }
   @keyframes ist2 { 0%, 32% { opacity:0; } 38%, 92% { opacity:1; } 100% { opacity:0; } }
@@ -125,7 +128,7 @@
 <section id="setup" class="screen active">
 <div class="panel">
   <h1>Digit Symbol Substitution · Spatial-Cue Device Calibration</h1>
-  <p class="sub"><b>Testing version · build 2026-12-18h</b> · Configure the session, then start. All data stay in this browser until you export. <a href="https://dlhuynh.github.io/trails-a/">Trails A version</a></p>
+  <p class="sub"><b>Testing version · build 2026-12-18i</b> · Configure the session, then start. All data stay in this browser until you export. <a href="https://dlhuynh.github.io/trails-a/">Trails A version</a></p>
 
   <fieldset>
     <legend>Session</legend>
@@ -266,10 +269,11 @@
 <!-- ============ INSTRUCTIONS 2 (spotlight, Controlled condition) ============ -->
 <section id="instr2" class="screen">
   <div class="instrWrap"><div class="instrBox">
+    <div id="tryMsg" class="tryMsg" style="display:none">Now it’s your turn to try</div>
     <div id="fig2"></div>
     <div class="actions" style="justify-content:center;margin-top:44px">
       <button class="secondary" id="instrRepeat">Show the instructions again</button>
-      <button id="instrStart">Start practice</button>
+      <button id="instrStart" style="display:none">Start practice</button>
     </div>
   </div></div>
   <div id="demoCue" class="ph" style="position:fixed;inset:0;pointer-events:none;z-index:5"><div class="cueIn"></div></div>
@@ -844,11 +848,15 @@ $('toInstr').addEventListener('click', () => {
 let instrTimer = null;
 // Example figure drawn with the same geometry (and current size/spacing settings) as the real task. 1 svg unit = U/100.
 const EX = { digits: [6, 3, 7, 4, 1, 2, 9, 5, 8], syms: [2, 5, 0, 7, 4, 8, 3, 6, 1], pos: 2 };
-function buildFig(S, mode) {
+// practice-try example on screen 2 (match on the right, answer 5)
+const EX2 = { digits: [4, 8, 1, 9, 6, 3, 5, 2, 7], syms: [6, 1, 3, 8, 0, 7, 2, 5, 4], pos: 6 };
+// mode 1 = how-to-play (animated steps); 2 = spotlight demo (no steps); 3 = your-turn try (steps shown by script, tappable)
+function buildFig(S, mode, ex = EX) {
   const g = geom(S), u = 100, k = g.k * u, X = i => (i - (NSYM - 1) / 2) * k;
   const tS = g.tS * u, tY = g.tY * u, digF = g.digF * u, digY = L.digY * u, symS = g.symS * u, symY = L.symY * u;
   const bw = g.bw * u, bh = g.bh * u, bTop = g.bTop * u, bR = g.bR * u, bF = g.bF * u;
-  const GR = '#8c8c8c', TX = '#9a9a9a', FS = 48, ans = EX.digits[EX.pos], bi = ans - 1, xm = X(EX.pos), xb = X(bi);
+  const GR = '#8c8c8c', TX = '#9a9a9a', FS = 48, ans = ex.digits[ex.pos], bi = ans - 1, xm = X(ex.pos), xb = X(bi);
+  const sL = ex.pos <= (NSYM - 1) / 2 ? 1 : -1;   // 1: match on the left half -> step-1 text on the left
   const r = tS * 0.6, halfW = g.halfW * u + 30, yA = Math.min(g.yTop * u, -110) - 16, yB = g.yBot * u + 20;
   const tx = (x, y, str, o = {}) => `<text x="${x}" y="${y}" font-size="${o.fs || FS}" fill="${o.fill || TX}"${o.anchor ? ` text-anchor="${o.anchor}"` : ''} dominant-baseline="central"${o.w ? ` font-weight="${o.w}"` : ''}>${str}</text>`;
   const lines = (x, y0, arr, cls, fs = FS, anchor) => `<text class="${cls}" font-size="${fs}" fill="${TX}"${anchor ? ` text-anchor="${anchor}"` : ''}>` + arr.map((t, i) => `<tspan x="${x}" y="${y0 + i * fs * 1.12}" dominant-baseline="central">${t}</tspan>`).join('') + '</text>';
@@ -856,58 +864,63 @@ function buildFig(S, mode) {
   const mk = 'iarr' + mode;
   let o = `<svg class="instrFig" viewBox="${-halfW} ${yA} ${2 * halfW} ${yB - yA}" role="img" aria-label="Example: find the number above the symbol that matches the target, then tap that number (here ${ans}).">`;
   o += `<defs><marker id="${mk}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="${GR}"/></marker></defs>`;
-  o += `<use href="#s${EX.syms[EX.pos]}" x="${-tS / 2}" y="${tY - tS / 2}" width="${tS}" height="${tS}" style="color:var(--sym)"/>`;
+  o += `<use href="#s${ex.syms[ex.pos]}" x="${-tS / 2}" y="${tY - tS / 2}" width="${tS}" height="${tS}" style="color:var(--sym)"/>`;
   for (let i = 0; i < NSYM; i++) {
-    o += tx(X(i), digY, EX.digits[i], { fs: digF, fill: '#2c2c2c', anchor: 'middle' });
-    o += `<use href="#s${EX.syms[i]}" x="${X(i) - symS / 2}" y="${symY - symS / 2}" width="${symS}" height="${symS}" style="color:var(--sym)"/>`;
+    o += tx(X(i), digY, ex.digits[i], { fs: digF, fill: '#2c2c2c', anchor: 'middle' });
+    o += `<use href="#s${ex.syms[i]}" x="${X(i) - symS / 2}" y="${symY - symS / 2}" width="${symS}" height="${symS}" style="color:var(--sym)"/>`;
     o += `<rect x="${X(i) - bw / 2}" y="${bTop}" width="${bw}" height="${bh}" rx="${bR}" fill="#fff" stroke="rgb(57,36,113)" stroke-width="2"/>`;
     o += tx(X(i), bTop + bh / 2, i + 1, { fs: bF, fill: 'rgb(57,36,113)', anchor: 'middle' });
   }
   const boxW = Math.min(k * 0.94, Math.max(symS, digF * 0.72) + 34), boxT = digY - digF * 0.45 - 12, boxB = symY + symS / 2 + 12;
-  const c1 = mode === 1 ? 'ist s1' : 'ph ph-c', c2 = mode === 1 ? 'ist s2' : 'ph ph-c';
-  // step 1: target + box around the matching symbol and its number
+  const c1 = mode === 1 ? 'ist s1' : 'ph ph-s1', c2 = mode === 1 ? 'ist s2' : 'ph ph-s2';
+  if (mode !== 2) {
+  // step 1: target + box around the matching symbol and its number; text on the same side as the match
   o += `<g class="${c1}"><circle cx="0" cy="${tY}" r="${r}" fill="none" stroke="${GR}" stroke-width="7"/>`;
-  o += tx(r + 22, tY + 30, 'Target');
+  o += sL > 0 ? tx(r + 22, tY + 30, 'Target') : tx(-r - 22, tY + 30, 'Target', { anchor: 'end' });
   o += `<rect x="${xm - boxW / 2}" y="${boxT}" width="${boxW}" height="${boxB - boxT}" rx="20" fill="rgba(0,0,0,.05)" stroke="${GR}" stroke-width="7"/>`;
-  o += `<path d="M${-r * 0.72} ${tY + r * 0.7} C ${-r * 1.1} ${tY + r + 60}, ${xm + boxW / 2 + 70} ${boxT - 40}, ${xm + boxW / 2 + 10} ${boxT + 16}" fill="none" stroke="${GR}" stroke-width="7" stroke-dasharray="16 11" marker-end="url(#${mk})"/>`;
-  // step-1 text sits on the left, on the same side as the highlighted example column
-  const xs = -halfW + 14;
+  o += `<path d="M${-sL * r * 0.72} ${tY + r * 0.7} C ${-sL * r * 1.1} ${tY + r + 60}, ${xm + sL * (boxW / 2 + 70)} ${boxT - 40}, ${xm + sL * (boxW / 2 + 10)} ${boxT + 16}" fill="none" stroke="${GR}" stroke-width="7" stroke-dasharray="16 11" marker-end="url(#${mk})"/>`;
+  const xs = sL > 0 ? -halfW + 14 : halfW - 14 - 480;
   o += badge(xs + 28, tY - 96, 1) + lines(xs + 70, tY - 96, ['Find the number', 'above the symbol', 'that matches', 'the target'], '') + '</g>';
   // step 2: box -> answer button
-  const yl = bTop - 30;
-  o += `<g class="${c2}"><path d="M${xm} ${boxB} V ${yl - 16} Q ${xm} ${yl} ${xm + 16} ${yl} H ${xb - 16} Q ${xb} ${yl} ${xb} ${yl + 16} V ${bTop - 8}" fill="none" stroke="${GR}" stroke-width="7" stroke-dasharray="16 11" marker-end="url(#${mk})"/>`;
-  o += `<rect x="${xb - bw / 2}" y="${bTop}" width="${bw}" height="${bh}" rx="${bR}" fill="rgba(0,0,0,.07)" stroke="${GR}" stroke-width="7"/>` + tx(xb, bTop + bh / 2, ans, { fs: bF, fill: 'rgb(57,36,113)', anchor: 'middle' });
-  // step-2 label sits just above the dashed connector
-  const lx = xm + boxW / 2 + 20, ly = yl - 32;
+  const yl = bTop - 30, d = Math.sign(xb - xm);
+  const conn = d === 0 ? `M${xm} ${boxB} V ${bTop - 8}` : `M${xm} ${boxB} V ${yl - 16} Q ${xm} ${yl} ${xm + 16 * d} ${yl} H ${xb - 16 * d} Q ${xb} ${yl} ${xb} ${yl + 16} V ${bTop - 8}`;
+  o += `<g class="${c2}"><path d="${conn}" fill="none" stroke="${GR}" stroke-width="7" stroke-dasharray="16 11" marker-end="url(#${mk})"/>`;
+  const hiStroke = mode === 3 ? 'var(--accent)' : GR, hiCls = mode === 3 ? ' class="tryHi"' : '';
+  o += `<rect${hiCls} x="${xb - bw / 2}" y="${bTop}" width="${bw}" height="${bh}" rx="${bR}" fill="rgba(31,95,191,${mode === 3 ? .1 : 0})" stroke="${hiStroke}" stroke-width="7"/>` + tx(xb, bTop + bh / 2, ans, { fs: bF, fill: 'rgb(57,36,113)', anchor: 'middle' });
+  // step-2 label just above the dashed connector, on the side the connector runs to
+  const ly = yl - 32, lx = d >= 0 ? xm + boxW / 2 + 20 : xm - boxW / 2 - 20 - 600;
   o += badge(lx + 26, ly, 2) + tx(lx + 64, ly + 1, 'Tap that same number here', { fs: 44 }) + '</g>';
+  }
+  if (mode === 3) o += `<rect id="tryFb" x="0" y="${bTop}" width="${bw}" height="${bh}" rx="${bR}" fill="none" stroke="#c62828" stroke-width="7" opacity="0"/>`;
   if (mode === 2) {
     const xl = -halfW + 14;
     o += lines(xl, tY - 80, ['Watch for a brief', 'spotlight. It lights up', 'the area around the', 'matching symbol.'], 'ph ph-a', 46);
     o += lines(xl, tY, ['This is how it looks:'], 'ph ph-b', 52);
-    o += lines(halfW - 16, tY - 92, ['Complete the task', 'as instructed'], 'ph ph-c', FS, 'end');
   }
   return o + '</svg>';
 }
 function showInstr(n) {
   const box = $(n === 1 ? 'fig1' : 'fig2'); box.innerHTML = buildFig(state.settings, n);
+  state.demoPos = EX.pos; state.tryArmed = false; $('tryMsg').style.display = 'none';
   // hide the buttons until both steps have been shown once (screen 1: ~4 s; screen 2: spotlight + both steps, ~10.8 s)
   const acts = document.querySelector(n === 1 ? '#instr .actions' : '#instr2 .actions');
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   clearTimeout(instrTimer); acts.style.visibility = 'hidden'; acts.style.opacity = 0;
-  instrTimer = setTimeout(() => { acts.style.transition = 'opacity .4s'; acts.style.visibility = 'visible'; acts.style.opacity = 1; }, reduce ? 0 : (n === 1 ? 4000 : 9000));
+  if (n === 1) instrTimer = setTimeout(() => { acts.style.transition = 'opacity .4s'; acts.style.visibility = 'visible'; acts.style.opacity = 1; }, reduce ? 0 : 4000);
   $('instrStart').textContent = 'Start practice';
   show(n === 1 ? 'instr' : 'instr2');
   seqTok++;
-  if (n === 2) { placeDemoCue(); runInstr2(); }
+  if (n === 2) { placeDemoCue(EX.pos); runInstr2(); }
 }
 // Demo spotlight = exactly the real cue (full-screen overlay, same dimming, softness, width and height settings),
 // positioned over the example's matching symbol (column 3 of the figure, no jitter).
-function placeDemoCue() {
+function placeDemoCue(pos) {
+  if (pos == null) pos = state.demoPos == null ? EX.pos : state.demoPos;
   const S = state.settings, svg = $('fig2').querySelector('svg'); if (!svg) return;
   const vb = svg.viewBox.baseVal, r = svg.getBoundingClientRect(), sc = Math.min(r.width / vb.width, r.height / vb.height);
   const ox = r.left + (r.width - vb.width * sc) / 2, oy = r.top + (r.height - vb.height * sc) / 2;
   const X = x => ox + (x - vb.x) * sc, Y = y => oy + (y - vb.y) * sc, g = geom(S), u = 100;
-  const P = g.k * u * sc, cx = X((EX.pos - (NSYM - 1) / 2) * g.k * u), winW = S.cue_window_p * P;
+  const P = g.k * u * sc, cx = X((pos - (NSYM - 1) / 2) * g.k * u), winW = S.cue_window_p * P;
   const y0 = S.cue_vertical === 'digits' ? Y(L.digY * u - g.digF * u * 0.5 - 0.1 * u) : Y(L.symY * u - g.symS * u / 2 - 0.15 * u);
   const y1 = Y(L.symY * u + g.symS * u / 2 + 0.15 * u);
   applyCue($('demoCue'), S, cx - winW / 2, cx + winW / 2, y0, y1, P);
@@ -917,10 +930,12 @@ $('instrOk').addEventListener('click', () => {
   if (state.settings.condition === 'Controlled') showInstr(2); else $('instrStart').click();
 });
 $('instrRepeat').addEventListener('click', () => showInstr(1));
-// Screen 2 sequence (loops):
+// Screen 2 sequence:
 //  A 0.5–5.5 s  spotlight on + "Watch for a brief spotlight..."     then everything off
 //  B 6.3 s      "This is how it looks:" ; 7.8 s real cue flash (actual cue duration setting)
-//  C 9.0 s      both steps at once + "Complete the task as instructed" (buttons appear now, first round)
+//  then a blank screen "Now it's your turn to try" (2.2 s), a new example with the real spotlight
+//  (cue onset delay + duration settings), step 1 and step 2 shown, correct answer highlighted;
+//  tapping the correct answer starts the practice session.
 let seqTok = 0;
 function runInstr2() {
   const tok = ++seqTok, S = state.settings, d = $('demoCue');
@@ -931,13 +946,49 @@ function runInstr2() {
   q(5500, () => { set('.ph-a', false); d.classList.remove('on'); });
   q(6300, () => set('.ph-b', true));
   q(7800, () => { d.style.transition = 'none'; d.classList.add('on'); setTimeout(() => d.classList.remove('on'), S.cue_duration_ms); });
-  q(9000, () => { set('.ph-b', false); set('.ph-c', true); d.style.transition = ''; });
-  q(15500, () => set('.ph-c', false));
-  q(16300, runInstr2);
+  q(7800 + S.cue_duration_ms + 1000, () => { set('.ph-b', false); d.style.transition = ''; });
+  q(7800 + S.cue_duration_ms + 1500, () => { $('fig2').innerHTML = ''; $('tryMsg').style.display = ''; });
+  q(7800 + S.cue_duration_ms + 3700, () => startTry(tok));
 }
+function startTry(tok) {
+  const S = state.settings, d = $('demoCue');
+  const q = (ms, fn) => setTimeout(() => { if (tok === seqTok && $('instr2').classList.contains('active')) fn(); }, ms);
+  const set = (sel, on) => document.querySelectorAll('#instr2 ' + sel).forEach(e => e.classList.toggle('on', on));
+  $('tryMsg').style.display = 'none';
+  $('fig2').innerHTML = buildFig(S, 3, EX2); state.demoPos = EX2.pos; placeDemoCue(EX2.pos);
+  state.tryArmed = true; state.tryTok = tok;
+  d.style.transition = 'none'; d.classList.remove('on');
+  q(S.cue_onset_delay_ms, () => { d.classList.add('on'); setTimeout(() => d.classList.remove('on'), S.cue_duration_ms); });
+  const t1 = S.cue_onset_delay_ms + S.cue_duration_ms + 700;
+  q(t1, () => set('.ph-s1', true));
+  q(t1 + 1500, () => { set('.ph-s2', true); const a = document.querySelector('#instr2 .actions'); a.style.transition = 'opacity .4s'; a.style.visibility = 'visible'; a.style.opacity = 1; });
+}
+// taps on the practice-try example: correct answer -> start practice; wrong -> red outline + show both steps
+$('fig2').addEventListener('pointerdown', e => {
+  if (!state.tryArmed || state.tryTok !== seqTok) return;
+  const svg = $('fig2').querySelector('svg'); if (!svg) return;
+  const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+  const g = geom(state.settings), u = 100, k = g.k * u, bw = g.bw * u, bTop = g.bTop * u, bh = g.bh * u;
+  if (p.y < bTop - 10 || p.y > bTop + bh + 10) return;
+  const i = Math.round(p.x / k + (NSYM - 1) / 2);
+  if (i < 0 || i >= NSYM || Math.abs(p.x - (i - (NSYM - 1) / 2) * k) > bw / 2 + 10) return;
+  const ans = EX2.digits[EX2.pos];
+  document.querySelectorAll('#instr2 .ph-s1, #instr2 .ph-s2').forEach(el => el.classList.add('on'));
+  const a = document.querySelector('#instr2 .actions'); a.style.visibility = 'visible'; a.style.opacity = 1;
+  if (i + 1 === ans) {
+    state.tryArmed = false;
+    const hi = svg.querySelector('.tryHi'); if (hi) { hi.classList.remove('tryHi'); hi.setAttribute('fill', 'rgba(46,125,50,.25)'); hi.setAttribute('stroke', '#2e7d32'); }
+    setTimeout(() => { if (state.tryTok === seqTok && $('instr2').classList.contains('active')) beginPractice(); }, 350);
+  } else {
+    const fb = $('tryFb'); fb.setAttribute('x', (i - (NSYM - 1) / 2) * k - bw / 2); fb.setAttribute('opacity', 1);
+    clearTimeout(state.tryFbT); state.tryFbT = setTimeout(() => fb.setAttribute('opacity', 0), 500);
+  }
+});
 $('instrBack').addEventListener('click', () => show('setup'));
-$('instrStart').addEventListener('click', () => {
-  seqTok++;
+$('instrStart').addEventListener('click', () => beginPractice());
+function beginPractice() {
+  seqTok++; state.tryArmed = false;
   const S = state.settings;
   state.sessionStartIso = new Date().toISOString(); state.practiceRound = 0;
   const C = S.condition === 'Controlled';
@@ -950,7 +1001,7 @@ $('instrStart').addEventListener('click', () => {
     countdown_s: S.countdown_s, test_secs: S.test_secs
   };
   gateThenStart('practice');
-});
+}
 $('pracAgain').addEventListener('click', () => gateThenStart('practice'));
 $('startTest').addEventListener('click', () => gateThenStart('test'));
 $('exitBtn').addEventListener('click', () => endSession());
